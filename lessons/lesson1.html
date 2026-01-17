@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 1: Grid Structure & Data Model | Crossword Tutorial</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .mental-model {
+      background: linear-gradient(135deg, rgba(46, 204, 113, 0.15), rgba(39, 174, 96, 0.1));
+      border: 2px solid #27ae60;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .mental-model h4 {
+      color: #2ecc71;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .mental-model h4::before {
+      content: "🧠";
+    }
+
+    .pitfall {
+      background: linear-gradient(135deg, rgba(231, 76, 60, 0.15), rgba(192, 57, 43, 0.1));
+      border: 2px solid #e74c3c;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .pitfall h4 {
+      color: #e74c3c;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .pitfall h4::before {
+      content: "⚠️";
+    }
+
+    .engineer-tip {
+      background: linear-gradient(135deg, rgba(155, 89, 182, 0.15), rgba(142, 68, 173, 0.1));
+      border: 2px solid #9b59b6;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .engineer-tip h4 {
+      color: #9b59b6;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .engineer-tip h4::before {
+      content: "💡";
+    }
+
+    .challenge {
+      background: linear-gradient(135deg, rgba(241, 196, 15, 0.15), rgba(243, 156, 18, 0.1));
+      border: 2px solid #f1c40f;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .challenge h4 {
+      color: #f1c40f;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .challenge h4::before {
+      content: "🎯";
+    }
+
+    .debug-exercise {
+      background: linear-gradient(135deg, rgba(52, 152, 219, 0.15), rgba(41, 128, 185, 0.1));
+      border: 2px solid #3498db;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .debug-exercise h4 {
+      color: #3498db;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .debug-exercise h4::before {
+      content: "🔍";
+    }
+
+    .analogy {
+      font-style: italic;
+      padding: 1rem 1.25rem;
+      border-left: 4px solid var(--primary);
+      background: rgba(74, 144, 217, 0.1);
+      margin: 1rem 0;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .memory-diagram {
+      background: #1a1a2e;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 1rem 0;
+      font-family: monospace;
+      font-size: 0.85rem;
+      overflow-x: auto;
+      line-height: 1.6;
+    }
+    .memory-diagram .label {
+      color: #888;
+    }
+    .memory-diagram .index {
+      color: #f97583;
+    }
+    .memory-diagram .value {
+      color: #7ee787;
+    }
+    .memory-diagram .null {
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="lesson-nav">
+      <a href="../index.html" class="back-link">&larr; Back to Lessons</a>
+      <span>Lesson 1 of 5</span>
+    </nav>
+
+    <header>
+      <h1>Grid Structure & Data Model</h1>
+      <p>Design the foundation of your crossword puzzle</p>
+    </header>
+
+    <div class="lesson-content">
+      <h2>Understanding Crossword Anatomy</h2>
+
+      <p>Before writing any code, let's understand what makes up a crossword puzzle. Every crossword has these core components:</p>
+
+      <div class="concept-box">
+        <h4>The 6 Essential Components</h4>
+        <ul>
+          <li><strong>Grid:</strong> A square matrix of cells (we're building 5x5, but the same logic works for any size)</li>
+          <li><strong>White cells:</strong> Where players enter letters - these form the words</li>
+          <li><strong>Black cells:</strong> Blocked cells that separate words and create the puzzle's pattern</li>
+          <li><strong>Clue numbers:</strong> Small numbers in cells that mark where words begin</li>
+          <li><strong>Across clues:</strong> Hints for words that read left-to-right</li>
+          <li><strong>Down clues:</strong> Hints for words that read top-to-bottom</li>
+        </ul>
+      </div>
+
+      <div style="text-align: center;">
+        <div class="crossword-preview grid-5x5">
+          <div class="crossword-cell white">C</div>
+          <div class="crossword-cell white">O</div>
+          <div class="crossword-cell white">D</div>
+          <div class="crossword-cell white">E</div>
+          <div class="crossword-cell black"></div>
+          <div class="crossword-cell white">R</div>
+          <div class="crossword-cell black"></div>
+          <div class="crossword-cell white">A</div>
+          <div class="crossword-cell black"></div>
+          <div class="crossword-cell white">J</div>
+          <div class="crossword-cell white">A</div>
+          <div class="crossword-cell white">V</div>
+          <div class="crossword-cell white">A</div>
+          <div class="crossword-cell white">S</div>
+          <div class="crossword-cell white">S</div>
+          <div class="crossword-cell white">T</div>
+          <div class="crossword-cell black"></div>
+          <div class="crossword-cell white">T</div>
+          <div class="crossword-cell black"></div>
+          <div class="crossword-cell black"></div>
+          <div class="crossword-cell black"></div>
+          <div class="crossword-cell white">W</div>
+          <div class="crossword-cell white">E</div>
+          <div class="crossword-cell white">B</div>
+          <div class="crossword-cell black"></div>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.5rem;">Example 5x5 crossword with programming theme</p>
+      </div>
+
+      <h2>Why Data Structure Matters</h2>
+
+      <div class="mental-model">
+        <h4>Separation of Concerns</h4>
+        <p>Good software separates <strong>data</strong> (what we're working with) from <strong>presentation</strong> (how it looks). Think of it like a restaurant:</p>
+        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+          <li>The <strong>recipe</strong> (data) describes ingredients and steps</li>
+          <li>The <strong>plating</strong> (presentation) is how it looks on the plate</li>
+          <li>The same recipe can be plated differently for different occasions</li>
+        </ul>
+        <p style="margin-top: 0.75rem;">Our crossword data will be independent of how we display it. This means the same puzzle data could be rendered as HTML, printed on paper, or displayed in a mobile app.</p>
+      </div>
+
+      <div class="concept-box">
+        <h4>Benefits of Good Data Design</h4>
+        <ul>
+          <li><strong>Validation:</strong> Compare user input to stored solution to check answers</li>
+          <li><strong>Reusability:</strong> Create new puzzles just by changing the data</li>
+          <li><strong>Testing:</strong> Test game logic without worrying about the UI</li>
+          <li><strong>Persistence:</strong> Easily save/load puzzles from a database or file</li>
+        </ul>
+      </div>
+
+      <h2>Representing the Grid</h2>
+
+      <p>The most intuitive way to represent a 2D grid in JavaScript is with a <strong>2D array</strong> (an array of arrays). Each inner array represents one row of the grid.</p>
+
+      <div class="mental-model">
+        <h4>2D Arrays as Grid Coordinates</h4>
+        <p>Think of accessing <code>grid[row][col]</code> like coordinates on a map:</p>
+        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+          <li><code>row</code> is the Y-axis (which row, top to bottom)</li>
+          <li><code>col</code> is the X-axis (which column, left to right)</li>
+          <li><code>grid[0][0]</code> is always the top-left corner</li>
+          <li><code>grid[4][4]</code> is the bottom-right of a 5x5 grid</li>
+        </ul>
+      </div>
+
+      <div class="memory-diagram">
+<span class="label">Visual representation of grid[row][col]:</span>
+
+         <span class="index">col→  0     1     2     3     4</span>
+<span class="index">row↓</span>
+  <span class="index">0</span>     [<span class="value">'C'</span>] [<span class="value">'O'</span>] [<span class="value">'D'</span>] [<span class="value">'E'</span>] [<span class="null">null</span>]
+  <span class="index">1</span>     [<span class="value">'R'</span>] [<span class="null">null</span>] [<span class="value">'A'</span>] [<span class="null">null</span>] [<span class="value">'J'</span>]
+  <span class="index">2</span>     [<span class="value">'A'</span>] [<span class="value">'V'</span>] [<span class="value">'A'</span>] [<span class="value">'S'</span>] [<span class="value">'S'</span>]
+  <span class="index">3</span>     [<span class="value">'T'</span>] [<span class="null">null</span>] [<span class="value">'T'</span>] [<span class="null">null</span>] [<span class="null">null</span>]
+  <span class="index">4</span>     [<span class="null">null</span>] [<span class="value">'W'</span>] [<span class="value">'E'</span>] [<span class="value">'B'</span>] [<span class="null">null</span>]
+
+<span class="label">grid[2][1] → 'V'  (row 2, column 1)</span>
+<span class="label">grid[0][4] → null (black cell)</span>
+      </div>
+
+      <div class="think-first">
+        <h4>Think About It First</h4>
+        <p>How would you represent a 5x5 grid where some cells are "blocked" and others contain letters? What value would you use for blocked cells?</p>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Solution: Simple 2D Array Approach</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>const grid = [
+  ['C', 'O', 'D', 'E', '#'],
+  ['R', '#', 'A', '#', 'J'],
+  ['A', 'V', 'A', 'S', 'S'],
+  ['T', '#', 'T', '#', '#'],
+  ['#', 'W', 'E', 'B', '#']
+];</code></pre>
+          </div>
+
+          <div class="code-explanation">
+            <h4>Line-by-Line Breakdown</h4>
+            <div class="code-line">
+              <code>const grid = [</code>
+              <span class="explanation">We declare a constant called <code>grid</code> and assign it an array. Using <code>const</code> means we won't reassign the variable (though we can still modify the array's contents).</span>
+            </div>
+            <div class="code-line">
+              <code>['C', 'O', 'D', 'E', '#']</code>
+              <span class="explanation">This is <strong>row 0</strong> (the top row). It contains 5 elements representing the word "CODE" followed by a black cell. The <code>#</code> symbol is our chosen marker for blocked cells.</span>
+            </div>
+            <div class="code-line">
+              <code>grid[0][2]</code>
+              <span class="explanation">To access a cell, we use <code>grid[row][column]</code>. This would return <code>'D'</code> - the letter at row 0, column 2.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3>Why Use <code>null</code> Instead of <code>'#'</code>?</h3>
+
+      <div class="pitfall">
+        <h4>Common Mistake: Using Magic Strings</h4>
+        <p>Using <code>'#'</code> or any special character for black cells is called a "magic string" - a value with special meaning that isn't obvious from the code. Problems with this approach:</p>
+        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+          <li><strong>Collision risk:</strong> What if someone wants '#' as a puzzle character?</li>
+          <li><strong>Type confusion:</strong> <code>'#'</code> is a string, so <code>typeof cell === 'string'</code> is true for both letters AND black cells</li>
+          <li><strong>Inconsistent checks:</strong> You might forget and check <code>cell === '#'</code> in one place and <code>cell === 'BLACK'</code> in another</li>
+        </ul>
+      </div>
+
+      <div class="engineer-tip">
+        <h4>The Professional Choice: null</h4>
+        <p>Use <code>null</code> for black cells because:</p>
+        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+          <li><strong>Semantic clarity:</strong> <code>null</code> means "intentionally empty" in JavaScript</li>
+          <li><strong>Easy checks:</strong> <code>if (cell === null)</code> or <code>if (!cell)</code></li>
+          <li><strong>Type distinction:</strong> <code>typeof null !== 'string'</code>, so letters and black cells are clearly different types</li>
+          <li><strong>Industry standard:</strong> This pattern is used in professional crossword apps</li>
+        </ul>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Solution: Improved Grid with null</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>const grid = [
+  ['C', 'O', 'D', 'E', null],
+  ['R', null, 'A', null, 'J'],
+  ['A', 'V', 'A', 'S', 'S'],
+  ['T', null, 'T', null, null],
+  [null, 'W', 'E', 'B', null]
+];</code></pre>
+          </div>
+
+          <div class="code-explanation">
+            <h4>Key Differences</h4>
+            <div class="code-line">
+              <code>null</code>
+              <span class="explanation">Now black cells are represented by JavaScript's <code>null</code> value. This makes it clear these cells are intentionally empty, not containing the literal character '#'.</span>
+            </div>
+            <div class="code-line">
+              <code>if (grid[0][4] === null)</code>
+              <span class="explanation">Checking for black cells is now explicit and self-documenting. Anyone reading this code immediately understands we're checking for an empty/blocked cell.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="challenge">
+        <h4>Challenge: Predict the Output</h4>
+        <p>Given this grid, what will each expression evaluate to?</p>
+        <div class="code-block">
+          <div class="code-label">JavaScript</div>
+          <pre><code>const grid = [
+  ['A', 'B', null],
+  [null, 'C', 'D'],
+  ['E', null, 'F']
+];
+
+console.log(grid[0][1]);      // ???
+console.log(grid[1][0]);      // ???
+console.log(grid[2][2]);      // ???
+console.log(grid.length);     // ???
+console.log(grid[0].length);  // ???</code></pre>
+        </div>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Challenge Answer</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <div class="code-block">
+            <div class="code-label">Output</div>
+            <pre><code>console.log(grid[0][1]);      // 'B' (row 0, col 1)
+console.log(grid[1][0]);      // null (black cell)
+console.log(grid[2][2]);      // 'F' (row 2, col 2)
+console.log(grid.length);     // 3 (number of rows)
+console.log(grid[0].length);  // 3 (number of columns in first row)</code></pre>
+          </div>
+          <p><strong>Key insight:</strong> <code>grid.length</code> gives you the number of rows. <code>grid[0].length</code> gives you the number of columns (assuming all rows are the same length).</p>
+        </div>
+      </div>
+
+      <h2>The Complete Puzzle Object</h2>
+
+      <p>A grid alone isn't enough - we also need clues, metadata, and a way to organize everything. Let's create a complete <strong>puzzle object</strong> that contains all the information our game needs.</p>
+
+      <div class="mental-model">
+        <h4>Think of the Puzzle Object as a "Contract"</h4>
+        <p>The puzzle object is a contract between the puzzle creator and the game code. It says: "If you give me data in this shape, I promise the game will work."</p>
+        <p style="margin-top: 0.5rem;">This is called a <strong>data schema</strong> - a defined structure that everyone agrees to follow. Once you define it, you can:</p>
+        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+          <li>Create multiple puzzles that all work with the same game code</li>
+          <li>Validate incoming data to catch errors early</li>
+          <li>Share puzzles with others who use the same format</li>
+        </ul>
+      </div>
+
+      <div class="step-breakdown">
+        <h4>What Our Puzzle Object Needs</h4>
+        <div class="step">
+          <div class="step-number">1</div>
+          <div class="step-content">
+            <h5>Grid Size</h5>
+            <p>Store the dimensions so our rendering code knows how many rows/columns to create. For a 5x5, this is simply <code>size: 5</code>.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">2</div>
+          <div class="step-content">
+            <h5>The Grid Array</h5>
+            <p>Our 2D array with all the correct letters (the solution) and <code>null</code> for black cells.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">3</div>
+          <div class="step-content">
+            <h5>Across Clues</h5>
+            <p>An array of clue objects, each containing: the clue number, starting position (row, col), the answer, and the clue text.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">4</div>
+          <div class="step-content">
+            <h5>Down Clues</h5>
+            <p>Same structure as across clues, but for vertical words.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Solution: Complete Puzzle Object Structure</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>const puzzle = {
+  id: 'programming-puzzle-001',
+  size: 5,
+  grid: [
+    ['C', 'O', 'D', 'E', null],
+    ['R', null, 'A', null, 'H'],
+    ['A', 'P', 'P', 'S', 'T'],
+    ['F', null, 'T', null, 'M'],
+    ['T', 'E', 'A', 'M', 'L']
+  ],
+  clues: {
+    across: [
+      { number: 1, row: 0, col: 0, answer: 'CODE', clue: 'What programmers write' },
+      { number: 5, row: 2, col: 0, answer: 'APPS', clue: 'Mobile applications, for short' },
+      { number: 7, row: 4, col: 0, answer: 'TEAM', clue: 'Group working together' }
+    ],
+    down: [
+      { number: 1, row: 0, col: 0, answer: 'CRAFT', clue: 'Skill or trade' },
+      { number: 2, row: 0, col: 2, answer: 'DAPTA', clue: '(Filler word)' },
+      { number: 3, row: 1, col: 4, answer: 'HTML', clue: 'Web markup language' }
+    ]
+  }
+};</code></pre>
+          </div>
+
+          <div class="code-explanation">
+            <h4>Understanding Each Part</h4>
+            <div class="code-line">
+              <code>id: 'programming-puzzle-001'</code>
+              <span class="explanation">A unique identifier for this puzzle. Useful for saving progress, loading specific puzzles, or tracking which puzzles a user has completed.</span>
+            </div>
+            <div class="code-line">
+              <code>size: 5</code>
+              <span class="explanation">The grid dimension. For a 5x5 puzzle, both width and height are 5. We store this so our code doesn't have to calculate <code>grid.length</code> repeatedly.</span>
+            </div>
+            <div class="code-line">
+              <code>clues: { across: [...], down: [...] }</code>
+              <span class="explanation">We organize clues into two arrays inside an object. This makes it easy to render "Across" and "Down" sections separately in the UI.</span>
+            </div>
+            <div class="code-line">
+              <code>{ number: 1, row: 0, col: 0, ... }</code>
+              <span class="explanation">Each clue object contains: its display number, the starting cell position (row and column), the correct answer, and the clue text shown to the player.</span>
+            </div>
+          </div>
+
+          <div class="engineer-tip">
+            <h4>Why Store the Answer Twice?</h4>
+            <p>The answer appears both in the <code>grid</code> and in each clue object. This <strong>intentional redundancy</strong> serves different purposes:</p>
+            <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+              <li><strong>Grid:</strong> Used for cell-by-cell validation as the user types</li>
+              <li><strong>Clue answer:</strong> Used to check if an entire word is complete</li>
+            </ul>
+            <p style="margin-top: 0.5rem;">This is a trade-off: we use slightly more memory, but our validation code becomes simpler and faster.</p>
+          </div>
+        </div>
+      </div>
+
+      <h2>Understanding Clue Numbering</h2>
+
+      <p>Crossword clue numbers aren't random - they follow strict rules that every crossword uses:</p>
+
+      <div class="concept-box">
+        <h4>The Numbering Rules</h4>
+        <ol>
+          <li><strong>Only white cells get numbers</strong> - black cells are never numbered</li>
+          <li><strong>A cell gets a number if it starts a word</strong> - meaning there's no letter directly before it (left for Across, above for Down)</li>
+          <li><strong>Words must be at least 2 letters</strong> - a single letter isn't a word</li>
+          <li><strong>Numbers increase left-to-right, top-to-bottom</strong> - we scan the grid like reading a book</li>
+          <li><strong>One number can start both Across and Down</strong> - if a cell starts both directions, it gets one number used by both clues</li>
+        </ol>
+      </div>
+
+      <div class="analogy">
+        Think of numbering like assigning house numbers on a street. You walk down the street (scan the grid), and every time you see a new house entrance (word start), you give it the next number. Some houses might have both a front door and a side door (Across and Down), but they still get just one house number.
+      </div>
+
+      <div class="think-first">
+        <h4>Think About It First</h4>
+        <p>How would you write a function that scans a grid and determines which cells should be numbered? What conditions need to be true for a cell to start a word?</p>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Solution: Automatic Clue Number Assignment</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>function assignClueNumbers(grid) {
+  const numbers = [];
+  let currentNumber = 1;
+
+  for (let row = 0; row < grid.length; row++) {
+    for (let col = 0; col < grid[row].length; col++) {
+      // Skip black cells - they can't start words
+      if (grid[row][col] === null) continue;
+
+      // Check if this cell starts an ACROSS word
+      const startsAcross =
+        (col === 0 || grid[row][col - 1] === null) &&  // Nothing to the left
+        (col + 1 < grid[row].length && grid[row][col + 1] !== null);  // Has letter to right
+
+      // Check if this cell starts a DOWN word
+      const startsDown =
+        (row === 0 || grid[row - 1][col] === null) &&  // Nothing above
+        (row + 1 < grid.length && grid[row + 1][col] !== null);  // Has letter below
+
+      // If it starts either direction, assign a number
+      if (startsAcross || startsDown) {
+        numbers.push({
+          number: currentNumber,
+          row: row,
+          col: col,
+          across: startsAcross,
+          down: startsDown
+        });
+        currentNumber++;
+      }
+    }
+  }
+
+  return numbers;
+}</code></pre>
+          </div>
+
+          <div class="code-explanation">
+            <h4>How This Function Works</h4>
+            <div class="code-line">
+              <code>for (let row = 0; ...)</code>
+              <span class="explanation">We use nested loops to scan every cell. The outer loop goes through rows (top to bottom), the inner loop through columns (left to right). This gives us the correct numbering order.</span>
+            </div>
+            <div class="code-line">
+              <code>if (grid[row][col] === null) continue;</code>
+              <span class="explanation">The <code>continue</code> statement skips to the next iteration. Black cells can't start words, so we skip them entirely.</span>
+            </div>
+            <div class="code-line">
+              <code>col === 0 || grid[row][col - 1] === null</code>
+              <span class="explanation">A cell starts an Across word if there's nothing to its left. This is true when we're at column 0 (left edge) OR the cell to the left is black.</span>
+            </div>
+            <div class="code-line">
+              <code>col + 1 < grid[row].length</code>
+              <span class="explanation">Before checking if there's a letter to the right, we verify we're not at the right edge. This prevents an "array index out of bounds" error.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pitfall">
+        <h4>Common Bug: Off-by-One Errors</h4>
+        <p>When working with grids, it's easy to make "off-by-one" errors. Watch out for:</p>
+        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+          <li><strong>Accessing index -1:</strong> <code>grid[row][col - 1]</code> when <code>col</code> is 0</li>
+          <li><strong>Accessing beyond array:</strong> <code>grid[row][col + 1]</code> when <code>col</code> is at the last index</li>
+          <li><strong>Using <= instead of <:</strong> <code>row <= grid.length</code> goes one index too far</li>
+        </ul>
+        <p style="margin-top: 0.5rem;"><strong>Prevention:</strong> Always check bounds before accessing adjacent cells!</p>
+      </div>
+
+      <div class="debug-exercise">
+        <h4>Debug This Code</h4>
+        <p>This function should check if a cell starts an Across word, but it has a bug. Can you find it?</p>
+        <div class="code-block">
+          <div class="code-label">JavaScript</div>
+          <pre><code>function startsAcrossWord(grid, row, col) {
+  // Check if nothing to the left AND something to the right
+  const nothingLeft = grid[row][col - 1] === null;
+  const hasLetterRight = grid[row][col + 1] !== null;
+  return nothingLeft && hasLetterRight;
+}
+
+// This crashes for certain inputs. Why?</code></pre>
+        </div>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Debug Answer</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <p><strong>The bugs:</strong></p>
+          <ol style="margin-left: 1.5rem;">
+            <li>When <code>col</code> is 0, <code>grid[row][col - 1]</code> accesses <code>grid[row][-1]</code>, which returns <code>undefined</code> (doesn't crash in JS, but gives wrong result)</li>
+            <li>When <code>col</code> is at the last index, <code>grid[row][col + 1]</code> also returns <code>undefined</code></li>
+            <li>The function doesn't check if the current cell is a letter (not black)</li>
+          </ol>
+
+          <div class="code-block" style="margin-top: 1rem;">
+            <div class="code-label">JavaScript - Fixed Version</div>
+            <pre><code>function startsAcrossWord(grid, row, col) {
+  // First, verify this cell is a letter
+  if (grid[row][col] === null) return false;
+
+  // Check if nothing to the left (edge or black cell)
+  const nothingLeft = col === 0 || grid[row][col - 1] === null;
+
+  // Check if there's a letter to the right (not edge, not black)
+  const hasLetterRight = col + 1 < grid[row].length && grid[row][col + 1] !== null;
+
+  return nothingLeft && hasLetterRight;
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <h2>Try It Yourself</h2>
+
+      <div class="exercise-box">
+        <h4>Exercise: Create Your Own Puzzle Data</h4>
+        <p>Now it's your turn! Design a simple 5x5 grid:</p>
+        <ol>
+          <li>Sketch a 5x5 grid on paper (or in your head)</li>
+          <li>Mark 3-5 cells as black to create word boundaries</li>
+          <li>Fill in letters that form real words across and down</li>
+          <li>Use the sandbox below to write your grid array</li>
+          <li>Run the code to see which cells would be numbered</li>
+        </ol>
+      </div>
+
+      <div class="sandbox">
+        <div class="sandbox-header">
+          <span class="sandbox-title">Interactive Sandbox: Test Your Grid</span>
+        </div>
+        <div class="sandbox-editor">
+          <textarea id="sandbox-code" spellcheck="false">// Create your 5x5 grid here!
+// Use null for black cells, uppercase letters for white cells
+
+const myGrid = [
+  ['H', 'E', 'L', 'L', 'O'],
+  ['A', null, 'O', null, 'N'],
+  ['P', 'L', 'A', 'N', 'E'],
+  ['P', null, 'D', null, null],
+  ['Y', 'E', 'S', null, null]
+];
+
+// This will show which cells get numbers
+const numbers = assignClueNumbers(myGrid);
+console.log('Cells that start words:');
+numbers.forEach(n => {
+  const dirs = [];
+  if (n.across) dirs.push('Across');
+  if (n.down) dirs.push('Down');
+  console.log(`  #${n.number} at row ${n.row}, col ${n.col} → ${dirs.join(' & ')}`);
+});</code></pre>
+        </div>
+        <div class="sandbox-controls">
+          <button class="btn btn-primary" onclick="runSandbox()">Run Code</button>
+          <button class="btn btn-outline" onclick="resetSandbox()">Reset</button>
+        </div>
+        <div id="sandbox-output" style="background: #0d1117; color: #58a6ff; padding: 1rem; font-family: monospace; min-height: 100px; white-space: pre-wrap;"></div>
+      </div>
+
+      <h2>Key Takeaways</h2>
+
+      <div class="step-breakdown">
+        <div class="step">
+          <div class="step-number">1</div>
+          <div class="step-content">
+            <strong>2D arrays represent grids</strong> — Access cells with <code>grid[row][col]</code>. Row is vertical, column is horizontal.
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">2</div>
+          <div class="step-content">
+            <strong>Use null for black cells</strong> — It's cleaner than magic strings and clearly represents "no value."
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">3</div>
+          <div class="step-content">
+            <strong>Separate data from presentation</strong> — Store the solution in your data structure; the UI will read from it.
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">4</div>
+          <div class="step-content">
+            <strong>Clue numbers follow rules</strong> — Cells that start words (nothing before, something after) get numbers.
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">5</div>
+          <div class="step-content">
+            <strong>Always check array bounds</strong> — Before accessing adjacent cells, verify you're not at an edge.
+          </div>
+        </div>
+      </div>
+
+      <div class="checkpoint">
+        <h3>Checkpoint Complete!</h3>
+        <p>You now understand how to represent a crossword puzzle in JavaScript.</p>
+        <p>In the next lesson, we'll render this data as an interactive visual grid!</p>
+        <button class="btn btn-success" onclick="completeLesson(1)">Mark Lesson Complete</button>
+      </div>
+    </div>
+
+    <div class="lesson-navigation">
+      <a href="lesson0.html" class="btn btn-outline">&larr; JavaScript Refresher</a>
+      <a href="lesson2.html" class="btn btn-primary">Next: Rendering the Grid &rarr;</a>
+    </div>
+  </div>
+
+  <script>
+    // Sandbox functionality
+    const defaultCode = document.getElementById('sandbox-code').value;
+
+    function assignClueNumbers(grid) {
+      const numbers = [];
+      let currentNumber = 1;
+
+      for (let row = 0; row < grid.length; row++) {
+        for (let col = 0; col < grid[row].length; col++) {
+          if (grid[row][col] === null) continue;
+
+          const startsAcross =
+            (col === 0 || grid[row][col - 1] === null) &&
+            (col + 1 < grid[row].length && grid[row][col + 1] !== null);
+
+          const startsDown =
+            (row === 0 || grid[row - 1][col] === null) &&
+            (row + 1 < grid.length && grid[row + 1][col] !== null);
+
+          if (startsAcross || startsDown) {
+            numbers.push({
+              number: currentNumber,
+              row: row,
+              col: col,
+              across: startsAcross,
+              down: startsDown
+            });
+            currentNumber++;
+          }
+        }
+      }
+
+      return numbers;
+    }
+
+    function runSandbox() {
+      const code = document.getElementById('sandbox-code').value;
+      const output = document.getElementById('sandbox-output');
+
+      const logs = [];
+      const originalLog = console.log;
+      console.log = (...args) => {
+        logs.push(args.map(arg =>
+          typeof arg === 'object' ? JSON.stringify(arg, null, 2) : arg
+        ).join(' '));
+      };
+
+      try {
+        eval(code);
+        output.innerHTML = logs.length > 0
+          ? logs.join('\n')
+          : '<span style="color: #7ee787;">Code executed successfully! (No output)</span>';
+      } catch (error) {
+        output.innerHTML = `<span style="color: #f85149;">Error: ${error.message}</span>`;
+      }
+
+      console.log = originalLog;
+    }
+
+    function resetSandbox() {
+      document.getElementById('sandbox-code').value = defaultCode;
+      document.getElementById('sandbox-output').innerHTML = '';
+    }
+
+    // Progress tracking
+    function completeLesson(lessonNum) {
+      const completed = JSON.parse(localStorage.getItem('crossword-tutorial-progress') || '[]');
+      if (!completed.includes(lessonNum)) {
+        completed.push(lessonNum);
+        localStorage.setItem('crossword-tutorial-progress', JSON.stringify(completed));
+      }
+      event.target.textContent = 'Completed!';
+      event.target.disabled = true;
+    }
+
+    // Check if already completed
+    const completed = JSON.parse(localStorage.getItem('crossword-tutorial-progress') || '[]');
+    if (completed.includes(1)) {
+      const btn = document.querySelector('.checkpoint .btn-success');
+      if (btn) {
+        btn.textContent = 'Completed!';
+        btn.disabled = true;
+      }
+    }
+  </script>
+</body>
+</html>

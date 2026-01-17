@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Final Project: Build Your Own Crossword | Crossword Tutorial</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    /* Complete crossword game styles */
+    .game-container {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 2rem;
+      align-items: start;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 768px) {
+      .game-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .game-header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .game-stats {
+      display: flex;
+      gap: 1.5rem;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat {
+      background: var(--bg-card);
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    /* Grid styles */
+    .crossword-grid {
+      display: inline-grid;
+      gap: 2px;
+      background: #333;
+      padding: 3px;
+      border-radius: 6px;
+    }
+
+    .crossword-grid.size-5 {
+      grid-template-columns: repeat(5, 52px);
+    }
+
+    .cell {
+      width: 52px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      font-size: 1.4rem;
+      font-weight: bold;
+    }
+
+    .cell.white {
+      background: white;
+      transition: background 0.15s;
+    }
+
+    .cell.black {
+      background: #333;
+    }
+
+    .cell.highlighted {
+      background: #fff3cd;
+    }
+
+    .cell.active {
+      background: #bbdefb !important;
+    }
+
+    .cell.correct {
+      background: #c8e6c9 !important;
+    }
+
+    .cell.incorrect {
+      background: #ffcdd2 !important;
+    }
+
+    .cell input {
+      width: 100%;
+      height: 100%;
+      border: none;
+      text-align: center;
+      font-size: 1.4rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      background: transparent;
+      color: #333;
+      caret-color: var(--primary);
+    }
+
+    .cell input:focus {
+      outline: none;
+    }
+
+    .cell-number {
+      position: absolute;
+      top: 3px;
+      left: 4px;
+      font-size: 0.65rem;
+      font-weight: normal;
+      color: #555;
+    }
+
+    /* Clue panel */
+    .clue-panel {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 1.25rem;
+      max-height: 450px;
+      overflow-y: auto;
+    }
+
+    .clue-section h3 {
+      color: var(--primary);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .clue-section:last-child {
+      margin-top: 1.25rem;
+    }
+
+    .clue-list {
+      list-style: none;
+    }
+
+    .clue-item {
+      padding: 0.5rem 0.75rem;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-bottom: 0.25rem;
+      font-size: 0.9rem;
+      transition: background 0.15s;
+    }
+
+    .clue-item:hover {
+      background: rgba(74, 144, 217, 0.15);
+    }
+
+    .clue-item.selected {
+      background: rgba(74, 144, 217, 0.25);
+      border-left: 3px solid var(--primary);
+      padding-left: calc(0.75rem - 3px);
+    }
+
+    .clue-item.completed {
+      color: var(--success);
+    }
+
+    .clue-number {
+      font-weight: bold;
+      color: var(--primary);
+      margin-right: 0.5rem;
+    }
+
+    /* Controls */
+    .game-controls {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+      margin-top: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    /* Win modal */
+    .win-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .win-modal.active {
+      display: flex;
+    }
+
+    .win-content {
+      background: var(--bg-card);
+      border-radius: 20px;
+      padding: 3rem;
+      text-align: center;
+      max-width: 400px;
+      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popIn {
+      from {
+        transform: scale(0.7);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .win-content h2 {
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, var(--success), #2ecc71);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .win-content p {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .win-stats {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Customize section */
+    .customize-section {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 2rem;
+      margin-top: 3rem;
+    }
+
+    .customize-section h2 {
+      color: var(--primary);
+      margin-bottom: 1rem;
+    }
+
+    .code-preview {
+      background: #0d1117;
+      border-radius: 8px;
+      padding: 1rem;
+      overflow-x: auto;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.85rem;
+      color: #e6edf3;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="lesson-nav">
+      <a href="../index.html" class="back-link">&larr; Back to Lessons</a>
+      <span>Final Project</span>
+    </nav>
+
+    <header class="game-header">
+      <h1>Your Crossword Game</h1>
+      <p style="color: var(--text-muted);">A complete, working crossword - customize it below!</p>
+    </header>
+
+    <div class="game-stats">
+      <div class="stat">
+        <div class="stat-value" id="timer">0:00</div>
+        <div class="stat-label">Time</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="progress">0%</div>
+        <div class="stat-label">Progress</div>
+      </div>
+    </div>
+
+    <div class="game-container">
+      <div id="grid-container"></div>
+
+      <div class="clue-panel">
+        <div class="clue-section">
+          <h3>Across</h3>
+          <ul class="clue-list" id="across-clues"></ul>
+        </div>
+        <div class="clue-section">
+          <h3>Down</h3>
+          <ul class="clue-list" id="down-clues"></ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="game-controls">
+      <button class="btn btn-outline" onclick="game.checkAnswers()">Check Answers</button>
+      <button class="btn btn-outline" onclick="game.revealLetter()">Reveal Letter</button>
+      <button class="btn btn-outline" onclick="game.reset()">Reset</button>
+    </div>
+
+    <!-- Customization Section -->
+    <div class="customize-section">
+      <h2>Customize Your Puzzle</h2>
+      <p>Edit the puzzle data below to create your own crossword! Change the grid, clues, and answers.</p>
+
+      <div class="tip-box" style="margin: 1rem 0;">
+        <h4>Tips for Creating Puzzles</h4>
+        <ul style="margin-left: 1rem;">
+          <li>Use <code>null</code> for black/blocked cells</li>
+          <li>Make sure words are at least 2 letters long</li>
+          <li>Try to make the grid symmetric (looks professional!)</li>
+          <li>Write engaging clues - mix easy and tricky ones</li>
+        </ul>
+      </div>
+
+      <div class="code-preview">
+        <pre>const puzzle = {
+  id: 'my-custom-puzzle',
+  size: 5,
+  grid: [
+    ['R', 'E', 'A', 'C', 'T'],
+    ['U', null, 'P', null, 'Y'],
+    ['N', 'O', 'D', 'E', 'P'],
+    [null, null, 'I', null, 'E'],
+    ['J', 'S', 'O', 'N', null]
+  ],
+  clues: {
+    across: [
+      { number: 1, row: 0, col: 0, answer: 'REACT', clue: 'Popular JavaScript UI library' },
+      { number: 4, row: 2, col: 0, answer: 'NODE', clue: 'Server-side JavaScript runtime' },
+      { number: 6, row: 4, col: 0, answer: 'JSON', clue: 'Data format for web APIs' }
+    ],
+    down: [
+      { number: 1, row: 0, col: 0, answer: 'RUN', clue: 'Execute a program' },
+      { number: 2, row: 0, col: 2, answer: 'API', clue: 'Interface for software communication' },
+      { number: 3, row: 0, col: 4, answer: 'TYPE', clue: 'Kind or category' },
+      { number: 5, row: 2, col: 2, answer: 'DIO', clue: 'Rock legend Ronnie James ___' }
+    ]
+  }
+};</pre>
+      </div>
+
+      <p style="margin-top: 1rem; color: var(--text-muted);">
+        To use your own puzzle, copy this entire page's HTML/CSS/JS and modify the <code>puzzle</code> object!
+      </p>
+    </div>
+  </div>
+
+  <!-- Win Modal -->
+  <div class="win-modal" id="win-modal">
+    <div class="win-content">
+      <h2>Congratulations!</h2>
+      <p>You solved the puzzle!</p>
+      <div class="win-stats">
+        <div class="stat">
+          <div class="stat-value" id="final-time">0:00</div>
+          <div class="stat-label">Time</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="game.closeWin()">Play Again</button>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // PUZZLE DATA - CUSTOMIZE THIS!
+    // ==========================================
+    const puzzle = {
+      id: 'dev-crossword-v1',
+      size: 5,
+      grid: [
+        ['R', 'E', 'A', 'C', 'T'],
+        ['U', null, 'P', null, 'Y'],
+        ['N', 'O', 'D', 'E', 'P'],
+        [null, null, 'I', null, 'E'],
+        ['J', 'S', 'O', 'N', null]
+      ],
+      clues: {
+        across: [
+          { number: 1, row: 0, col: 0, answer: 'REACT', clue: 'Popular JavaScript UI library' },
+          { number: 4, row: 2, col: 0, answer: 'NODE', clue: 'Server-side JavaScript runtime' },
+          { number: 6, row: 4, col: 0, answer: 'JSON', clue: 'Data format for web APIs' }
+        ],
+        down: [
+          { number: 1, row: 0, col: 0, answer: 'RUN', clue: 'Execute a program' },
+          { number: 2, row: 0, col: 2, answer: 'APIO', clue: 'Interface for software (abbr.) + letter O' },
+          { number: 3, row: 0, col: 4, answer: 'TYPE', clue: 'Kind or category' },
+          { number: 5, row: 2, col: 2, answer: 'DIO', clue: 'Rock legend Ronnie James ___' }
+        ]
+      }
+    };
+
+    // ==========================================
+    // CROSSWORD GAME CLASS
+    // ==========================================
+    class CrosswordGame {
+      constructor(puzzleData) {
+        this.puzzle = puzzleData;
+        this.cells = [];
+        this.currentDirection = 'across';
+        this.currentClue = null;
+        this.currentPosition = { row: 0, col: 0 };
+        this.cellClueMap = {};
+        this.timerInterval = null;
+        this.elapsedSeconds = 0;
+        this.timerStarted = false;
+        this.totalCells = 0;
+
+        this.init();
+      }
+
+      init() {
+        this.buildCellClueMap();
+        this.renderGrid();
+        this.renderClues();
+        this.setupEventListeners();
+        this.loadProgress();
+      }
+
+      buildCellClueMap() {
+        this.puzzle.clues.across.forEach(clue => {
+          for (let i = 0; i < clue.answer.length; i++) {
+            const key = `${clue.row}-${clue.col + i}`;
+            if (!this.cellClueMap[key]) this.cellClueMap[key] = {};
+            this.cellClueMap[key].across = clue;
+          }
+        });
+
+        this.puzzle.clues.down.forEach(clue => {
+          for (let i = 0; i < clue.answer.length; i++) {
+            const key = `${clue.row + i}-${clue.col}`;
+            if (!this.cellClueMap[key]) this.cellClueMap[key] = {};
+            this.cellClueMap[key].down = clue;
+          }
+        });
+      }
+
+      getClueNumberMap() {
+        const map = {};
+        let num = 1;
+        for (let row = 0; row < this.puzzle.size; row++) {
+          for (let col = 0; col < this.puzzle.size; col++) {
+            if (this.puzzle.grid[row][col] === null) continue;
+            const startsAcross = (col === 0 || this.puzzle.grid[row][col - 1] === null) &&
+                                 (col + 1 < this.puzzle.size && this.puzzle.grid[row][col + 1] !== null);
+            const startsDown = (row === 0 || this.puzzle.grid[row - 1]?.[col] === null) &&
+                               (row + 1 < this.puzzle.size && this.puzzle.grid[row + 1]?.[col] !== null);
+            if (startsAcross || startsDown) {
+              map[`${row}-${col}`] = num++;
+            }
+          }
+        }
+        return map;
+      }
+
+      renderGrid() {
+        const container = document.getElementById('grid-container');
+        const grid = document.createElement('div');
+        grid.className = `crossword-grid size-${this.puzzle.size}`;
+
+        const clueNumbers = this.getClueNumberMap();
+        this.totalCells = 0;
+
+        for (let row = 0; row < this.puzzle.size; row++) {
+          this.cells[row] = [];
+          for (let col = 0; col < this.puzzle.size; col++) {
+            const cellValue = this.puzzle.grid[row][col];
+            const cell = document.createElement('div');
+            cell.className = 'cell';
+            cell.dataset.row = row;
+            cell.dataset.col = col;
+
+            if (cellValue === null) {
+              cell.classList.add('black');
+              this.cells[row][col] = null;
+            } else {
+              cell.classList.add('white');
+              this.totalCells++;
+
+              const clueNum = clueNumbers[`${row}-${col}`];
+              if (clueNum) {
+                const numSpan = document.createElement('span');
+                numSpan.className = 'cell-number';
+                numSpan.textContent = clueNum;
+                cell.appendChild(numSpan);
+              }
+
+              const input = document.createElement('input');
+              input.type = 'text';
+              input.maxLength = 1;
+              input.dataset.row = row;
+              input.dataset.col = col;
+              cell.appendChild(input);
+              this.cells[row][col] = input;
+            }
+
+            grid.appendChild(cell);
+          }
+        }
+
+        container.innerHTML = '';
+        container.appendChild(grid);
+      }
+
+      renderClues() {
+        const acrossList = document.getElementById('across-clues');
+        const downList = document.getElementById('down-clues');
+
+        acrossList.innerHTML = this.puzzle.clues.across.map(c =>
+          `<li class="clue-item" data-dir="across" data-num="${c.number}" data-row="${c.row}" data-col="${c.col}" data-len="${c.answer.length}">
+            <span class="clue-number">${c.number}.</span>${c.clue}
+          </li>`
+        ).join('');
+
+        downList.innerHTML = this.puzzle.clues.down.map(c =>
+          `<li class="clue-item" data-dir="down" data-num="${c.number}" data-row="${c.row}" data-col="${c.col}" data-len="${c.answer.length}">
+            <span class="clue-number">${c.number}.</span>${c.clue}
+          </li>`
+        ).join('');
+      }
+
+      setupEventListeners() {
+        // Cell inputs
+        document.querySelectorAll('.cell input').forEach(input => {
+          input.addEventListener('input', (e) => this.handleInput(e));
+          input.addEventListener('keydown', (e) => this.handleKeyDown(e));
+          input.addEventListener('focus', (e) => this.handleFocus(e));
+        });
+
+        // Clue clicks
+        document.querySelectorAll('.clue-item').forEach(item => {
+          item.addEventListener('click', () => this.selectClueFromElement(item));
+        });
+      }
+
+      handleInput(e) {
+        this.startTimer();
+        const value = e.target.value.toUpperCase();
+        if (/^[A-Z]$/.test(value)) {
+          e.target.value = value;
+          this.moveToNextCell();
+        } else {
+          e.target.value = '';
+        }
+        this.updateProgress();
+        this.checkWin();
+        this.saveProgress();
+      }
+
+      handleKeyDown(e) {
+        const row = parseInt(e.target.dataset.row);
+        const col = parseInt(e.target.dataset.col);
+
+        switch (e.key) {
+          case 'Backspace':
+            if (e.target.value === '') {
+              e.preventDefault();
+              this.moveToPrevCell();
+            }
+            break;
+          case 'ArrowLeft':
+            e.preventDefault();
+            this.focusCell(row, col - 1);
+            break;
+          case 'ArrowRight':
+            e.preventDefault();
+            this.focusCell(row, col + 1);
+            break;
+          case 'ArrowUp':
+            e.preventDefault();
+            this.focusCell(row - 1, col);
+            break;
+          case 'ArrowDown':
+            e.preventDefault();
+            this.focusCell(row + 1, col);
+            break;
+          case ' ':
+            e.preventDefault();
+            this.toggleDirection();
+            break;
+          case 'Tab':
+            e.preventDefault();
+            this.selectNextWord(e.shiftKey);
+            break;
+        }
+      }
+
+      handleFocus(e) {
+        const row = parseInt(e.target.dataset.row);
+        const col = parseInt(e.target.dataset.col);
+        this.currentPosition = { row, col };
+        this.findClueAtPosition(row, col);
+        this.updateHighlights();
+      }
+
+      selectClueFromElement(item) {
+        this.currentDirection = item.dataset.dir;
+        this.currentClue = {
+          number: parseInt(item.dataset.num),
+          row: parseInt(item.dataset.row),
+          col: parseInt(item.dataset.col),
+          length: parseInt(item.dataset.len)
+        };
+        this.currentPosition = { row: this.currentClue.row, col: this.currentClue.col };
+        this.updateHighlights();
+        this.cells[this.currentClue.row][this.currentClue.col]?.focus();
+      }
+
+      findClueAtPosition(row, col) {
+        const key = `${row}-${col}`;
+        const clues = this.cellClueMap[key];
+        if (!clues) return;
+
+        const clue = clues[this.currentDirection] || clues.across || clues.down;
+        if (clue) {
+          this.currentClue = {
+            number: clue.number,
+            row: clue.row,
+            col: clue.col,
+            length: clue.answer.length
+          };
+        }
+      }
+
+      moveToNextCell() {
+        let { row, col } = this.currentPosition;
+        if (this.currentDirection === 'across') col++;
+        else row++;
+
+        if (this.cells[row]?.[col] && this.isInCurrentWord(row, col)) {
+          this.cells[row][col].focus();
+        }
+      }
+
+      moveToPrevCell() {
+        let { row, col } = this.currentPosition;
+        if (this.currentDirection === 'across') col--;
+        else row--;
+
+        if (this.cells[row]?.[col] && this.isInCurrentWord(row, col)) {
+          this.cells[row][col].focus();
+        }
+      }
+
+      focusCell(row, col) {
+        if (this.cells[row]?.[col]) {
+          this.cells[row][col].focus();
+        }
+      }
+
+      isInCurrentWord(row, col) {
+        if (!this.currentClue) return true;
+        if (this.currentDirection === 'across') {
+          return row === this.currentClue.row &&
+                 col >= this.currentClue.col &&
+                 col < this.currentClue.col + this.currentClue.length;
+        } else {
+          return col === this.currentClue.col &&
+                 row >= this.currentClue.row &&
+                 row < this.currentClue.row + this.currentClue.length;
+        }
+      }
+
+      toggleDirection() {
+        const key = `${this.currentPosition.row}-${this.currentPosition.col}`;
+        const clues = this.cellClueMap[key];
+        if (clues?.across && clues?.down) {
+          this.currentDirection = this.currentDirection === 'across' ? 'down' : 'across';
+          this.findClueAtPosition(this.currentPosition.row, this.currentPosition.col);
+          this.updateHighlights();
+        }
+      }
+
+      selectNextWord(backwards = false) {
+        const allClues = [
+          ...this.puzzle.clues.across.map(c => ({ ...c, dir: 'across' })),
+          ...this.puzzle.clues.down.map(c => ({ ...c, dir: 'down' }))
+        ];
+        const idx = allClues.findIndex(c =>
+          c.number === this.currentClue?.number && c.dir === this.currentDirection
+        );
+        const next = backwards
+          ? (idx - 1 + allClues.length) % allClues.length
+          : (idx + 1) % allClues.length;
+        const nextClue = allClues[next];
+
+        this.currentDirection = nextClue.dir;
+        this.currentClue = {
+          number: nextClue.number,
+          row: nextClue.row,
+          col: nextClue.col,
+          length: nextClue.answer.length
+        };
+        this.currentPosition = { row: nextClue.row, col: nextClue.col };
+        this.updateHighlights();
+        this.cells[nextClue.row][nextClue.col]?.focus();
+      }
+
+      updateHighlights() {
+        document.querySelectorAll('.cell').forEach(c =>
+          c.classList.remove('highlighted', 'active')
+        );
+        document.querySelectorAll('.clue-item').forEach(c =>
+          c.classList.remove('selected')
+        );
+
+        if (!this.currentClue) return;
+
+        for (let i = 0; i < this.currentClue.length; i++) {
+          const r = this.currentDirection === 'across'
+            ? this.currentClue.row
+            : this.currentClue.row + i;
+          const c = this.currentDirection === 'across'
+            ? this.currentClue.col + i
+            : this.currentClue.col;
+          if (this.cells[r]?.[c]) {
+            this.cells[r][c].parentElement.classList.add('highlighted');
+          }
+        }
+
+        if (this.cells[this.currentPosition.row]?.[this.currentPosition.col]) {
+          this.cells[this.currentPosition.row][this.currentPosition.col]
+            .parentElement.classList.add('active');
+        }
+
+        const clueEl = document.querySelector(
+          `.clue-item[data-num="${this.currentClue.number}"][data-dir="${this.currentDirection}"]`
+        );
+        if (clueEl) {
+          clueEl.classList.add('selected');
+          clueEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+
+      // Timer
+      startTimer() {
+        if (this.timerStarted) return;
+        this.timerStarted = true;
+        this.timerInterval = setInterval(() => {
+          this.elapsedSeconds++;
+          this.updateTimerDisplay();
+        }, 1000);
+      }
+
+      updateTimerDisplay() {
+        document.getElementById('timer').textContent = this.formatTime(this.elapsedSeconds);
+      }
+
+      formatTime(seconds) {
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${mins}:${secs.toString().padStart(2, '0')}`;
+      }
+
+      // Progress
+      updateProgress() {
+        let correct = 0;
+        for (let row = 0; row < this.puzzle.size; row++) {
+          for (let col = 0; col < this.puzzle.size; col++) {
+            const expected = this.puzzle.grid[row][col];
+            if (expected === null) continue;
+            if (this.cells[row][col]?.value.toUpperCase() === expected) correct++;
+          }
+        }
+        const pct = Math.round((correct / this.totalCells) * 100);
+        document.getElementById('progress').textContent = pct + '%';
+      }
+
+      // Check & validation
+      checkAnswers() {
+        for (let row = 0; row < this.puzzle.size; row++) {
+          for (let col = 0; col < this.puzzle.size; col++) {
+            const correct = this.puzzle.grid[row][col];
+            if (correct === null || !this.cells[row][col]) continue;
+
+            const input = this.cells[row][col];
+            const user = input.value.toUpperCase();
+            const cell = input.parentElement;
+
+            cell.classList.remove('correct', 'incorrect');
+            if (user === '') continue;
+            cell.classList.add(user === correct ? 'correct' : 'incorrect');
+          }
+        }
+      }
+
+      revealLetter() {
+        const { row, col } = this.currentPosition;
+        const correct = this.puzzle.grid[row]?.[col];
+        if (correct && this.cells[row][col]) {
+          this.cells[row][col].value = correct;
+          this.updateProgress();
+          this.checkWin();
+          this.moveToNextCell();
+        }
+      }
+
+      checkWin() {
+        for (let row = 0; row < this.puzzle.size; row++) {
+          for (let col = 0; col < this.puzzle.size; col++) {
+            const expected = this.puzzle.grid[row][col];
+            if (expected === null) continue;
+            if (this.cells[row][col]?.value.toUpperCase() !== expected) return;
+          }
+        }
+        this.showWin();
+      }
+
+      showWin() {
+        clearInterval(this.timerInterval);
+        document.getElementById('final-time').textContent = this.formatTime(this.elapsedSeconds);
+        document.getElementById('win-modal').classList.add('active');
+        this.launchConfetti();
+        localStorage.removeItem(`crossword-${this.puzzle.id}`);
+      }
+
+      closeWin() {
+        document.getElementById('win-modal').classList.remove('active');
+        this.reset();
+      }
+
+      reset() {
+        clearInterval(this.timerInterval);
+        this.timerInterval = null;
+        this.timerStarted = false;
+        this.elapsedSeconds = 0;
+        this.updateTimerDisplay();
+
+        for (let row = 0; row < this.puzzle.size; row++) {
+          for (let col = 0; col < this.puzzle.size; col++) {
+            if (this.cells[row][col]) {
+              this.cells[row][col].value = '';
+              this.cells[row][col].parentElement.classList.remove('correct', 'incorrect');
+            }
+          }
+        }
+
+        this.updateProgress();
+        localStorage.removeItem(`crossword-${this.puzzle.id}`);
+      }
+
+      // Save/Load
+      saveProgress() {
+        const state = {
+          cells: {},
+          time: this.elapsedSeconds
+        };
+        for (let row = 0; row < this.puzzle.size; row++) {
+          for (let col = 0; col < this.puzzle.size; col++) {
+            if (this.cells[row][col]?.value) {
+              state.cells[`${row}-${col}`] = this.cells[row][col].value;
+            }
+          }
+        }
+        localStorage.setItem(`crossword-${this.puzzle.id}`, JSON.stringify(state));
+      }
+
+      loadProgress() {
+        const saved = localStorage.getItem(`crossword-${this.puzzle.id}`);
+        if (!saved) return;
+
+        const state = JSON.parse(saved);
+        for (const [key, value] of Object.entries(state.cells)) {
+          const [row, col] = key.split('-').map(Number);
+          if (this.cells[row]?.[col]) {
+            this.cells[row][col].value = value;
+          }
+        }
+        this.elapsedSeconds = state.time || 0;
+        this.updateTimerDisplay();
+        this.updateProgress();
+      }
+
+      launchConfetti() {
+        const container = document.createElement('div');
+        container.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:999;';
+        document.body.appendChild(container);
+
+        const colors = ['#f44336', '#e91e63', '#9c27b0', '#3f51b5', '#2196f3', '#4caf50', '#ffeb3b', '#ff9800'];
+
+        for (let i = 0; i < 100; i++) {
+          const piece = document.createElement('div');
+          piece.style.cssText = `
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            left: ${Math.random() * 100}%;
+            background: ${colors[Math.floor(Math.random() * colors.length)]};
+            animation: confetti-fall ${2 + Math.random() * 2}s linear ${Math.random() * 2}s forwards;
+          `;
+          container.appendChild(piece);
+        }
+
+        if (!document.getElementById('confetti-style')) {
+          const style = document.createElement('style');
+          style.id = 'confetti-style';
+          style.textContent = `@keyframes confetti-fall { to { transform: translateY(100vh) rotate(720deg); opacity: 0; } }`;
+          document.head.appendChild(style);
+        }
+
+        setTimeout(() => container.remove(), 5000);
+      }
+    }
+
+    // Initialize game
+    const game = new CrosswordGame(puzzle);
+  </script>
+</body>
+</html>

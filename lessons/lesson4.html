@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 4: Input Handling & Validation | Crossword Tutorial</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .demo-container {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+    @media (max-width: 700px) {
+      .demo-container { grid-template-columns: 1fr; }
+    }
+    .demo-grid {
+      display: inline-grid;
+      gap: 2px;
+      background: #333;
+      padding: 3px;
+      border-radius: 4px;
+      grid-template-columns: repeat(5, 44px);
+    }
+    .demo-cell {
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .demo-cell.white { background: white; }
+    .demo-cell.black { background: #333; }
+    .demo-cell.highlighted { background: #fff3cd; }
+    .demo-cell.active { background: #bbdefb !important; }
+    .demo-cell.correct { background: #c8e6c9 !important; }
+    .demo-cell.incorrect { background: #ffcdd2 !important; }
+    .demo-cell input {
+      width: 100%;
+      height: 100%;
+      border: none;
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      background: transparent;
+      color: #333;
+    }
+    .demo-cell input:focus { outline: none; }
+    .demo-cell .cell-num {
+      position: absolute;
+      top: 2px;
+      left: 3px;
+      font-size: 0.6rem;
+      color: #666;
+    }
+    .demo-clues {
+      background: var(--bg-card);
+      border-radius: 8px;
+      padding: 1rem;
+    }
+    .demo-clues h4 {
+      color: var(--primary);
+      margin-bottom: 0.75rem;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+    }
+    .clue-item {
+      padding: 0.4rem 0.5rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .clue-item:hover { background: rgba(74, 144, 217, 0.2); }
+    .clue-item.selected { background: rgba(74, 144, 217, 0.3); }
+    .clue-number { font-weight: bold; color: var(--primary); margin-right: 0.5rem; }
+    .live-demo {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 2rem;
+      margin: 1.5rem 0;
+    }
+    .live-demo h4 {
+      margin-bottom: 1rem;
+      color: var(--primary);
+      text-align: center;
+    }
+    .demo-controls {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+      margin-top: 1rem;
+    }
+    .key-demo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--border);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      margin: 0.25rem;
+    }
+    .key {
+      background: #444;
+      border: 1px solid #666;
+      border-radius: 4px;
+      padding: 0.25rem 0.5rem;
+      font-family: monospace;
+      font-size: 0.9rem;
+    }
+
+    /* Enhanced teaching component styles */
+    .mental-model {
+      background: linear-gradient(135deg, rgba(46, 204, 113, 0.15), rgba(39, 174, 96, 0.1));
+      border: 2px solid #27ae60;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .mental-model h4 {
+      color: #27ae60;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .mental-model h4::before {
+      content: "🧠";
+    }
+    .pitfall {
+      background: linear-gradient(135deg, rgba(231, 76, 60, 0.15), rgba(192, 57, 43, 0.1));
+      border: 2px solid #e74c3c;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .pitfall h4 {
+      color: #e74c3c;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .pitfall h4::before {
+      content: "⚠️";
+    }
+    .engineer-tip {
+      background: linear-gradient(135deg, rgba(155, 89, 182, 0.15), rgba(142, 68, 173, 0.1));
+      border: 2px solid #9b59b6;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .engineer-tip h4 {
+      color: #9b59b6;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .engineer-tip h4::before {
+      content: "💡";
+    }
+    .challenge {
+      background: linear-gradient(135deg, rgba(241, 196, 15, 0.15), rgba(243, 156, 18, 0.1));
+      border: 2px solid #f1c40f;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .challenge h4 {
+      color: #f1c40f;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .challenge h4::before {
+      content: "🎯";
+    }
+    .debug-exercise {
+      background: linear-gradient(135deg, rgba(52, 152, 219, 0.15), rgba(41, 128, 185, 0.1));
+      border: 2px solid #3498db;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .debug-exercise h4 {
+      color: #3498db;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .debug-exercise h4::before {
+      content: "🔍";
+    }
+    .analogy {
+      border-left: 4px solid #3498db;
+      padding: 1rem 1.5rem;
+      margin: 1.5rem 0;
+      background: rgba(52, 152, 219, 0.1);
+      font-style: italic;
+    }
+    .analogy strong {
+      color: #3498db;
+    }
+    .memory-diagram {
+      background: #1a1a2e;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.85rem;
+      overflow-x: auto;
+    }
+    .memory-diagram pre {
+      margin: 0;
+      color: #a8dadc;
+    }
+    .memory-diagram .comment {
+      color: #6c757d;
+    }
+    .memory-diagram .highlight {
+      color: #f1c40f;
+    }
+    .memory-diagram .arrow {
+      color: #e74c3c;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="lesson-nav">
+      <a href="../index.html" class="back-link">&larr; Back to Lessons</a>
+      <span>Lesson 4 of 5</span>
+    </nav>
+
+    <header>
+      <h1>Input Handling & Validation</h1>
+      <p>Make typing feel natural with auto-advance and real-time feedback</p>
+    </header>
+
+    <div class="lesson-content">
+      <h2>Essential Keyboard Behaviors</h2>
+
+      <p>A crossword should feel smooth to play. These are the standard keyboard behaviors that players expect:</p>
+
+      <div class="concept-box">
+        <h4>Standard Crossword Controls</h4>
+        <div style="margin: 1rem 0;">
+          <div class="key-demo"><span class="key">A-Z</span> Type letter, advance to next cell</div>
+          <div class="key-demo"><span class="key">Backspace</span> Delete letter, move back</div>
+          <div class="key-demo"><span class="key">Tab</span> Next word</div>
+          <div class="key-demo"><span class="key">Shift+Tab</span> Previous word</div>
+          <div class="key-demo"><span class="key">Arrow Keys</span> Navigate grid</div>
+          <div class="key-demo"><span class="key">Space</span> Toggle direction</div>
+        </div>
+        <p>These behaviors make crosswords feel intuitive. The auto-advance after typing is especially important - it lets users type fluidly without manually moving between cells.</p>
+      </div>
+
+      <div class="mental-model">
+        <h4>Event-Driven Programming</h4>
+        <p>Input handling is all about <strong>events</strong>. Instead of constantly checking "did the user press a key?", we tell the browser "call this function WHEN a key is pressed."</p>
+        <div class="memory-diagram">
+          <pre>
+<span class="comment">// Imperative (checking constantly - BAD):</span>
+while (true) {
+  if (keyWasPressed()) {
+    handleKey();
+  }
+}
+
+<span class="comment">// Event-driven (browser calls us - GOOD):</span>
+input.addEventListener('keydown', handleKey);
+<span class="comment">// Now the browser watches for us, and calls handleKey() when needed</span>
+
+<span class="highlight">Events are the foundation of all interactive web apps!</span>
+          </pre>
+        </div>
+      </div>
+
+      <h2>Handling Letter Input</h2>
+
+      <p>The core input handler is the heart of the crossword experience. When a user types a letter, we need to:</p>
+
+      <div class="step-breakdown">
+        <h4>The Three-Step Process</h4>
+        <div class="step">
+          <div class="step-number">1</div>
+          <div class="step-content">
+            <h5>Validate</h5>
+            <p>Accept only letters (A-Z), reject numbers and symbols immediately.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">2</div>
+          <div class="step-content">
+            <h5>Normalize</h5>
+            <p>Convert to uppercase for consistency - crosswords traditionally use capitals.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">3</div>
+          <div class="step-content">
+            <h5>Auto-Advance</h5>
+            <p>Move focus to the next cell in the current word automatically.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mental-model">
+        <h4>The Input Pipeline</h4>
+        <p>Think of input handling as a <strong>pipeline</strong> - data flows through stages, and each stage can transform or reject it:</p>
+        <div class="memory-diagram">
+          <pre>
+User types "a"
+      │
+      ▼
+┌─────────────┐
+│  VALIDATE   │ ──→ Is it a letter? No → REJECT (clear input)
+└──────┬──────┘                    Yes ↓
+       │
+       ▼
+┌─────────────┐
+│  NORMALIZE  │ ──→ Convert "a" → "A"
+└──────┬──────┘
+       │
+       ▼
+┌─────────────┐
+│   ACCEPT    │ ──→ Set input.value = "A"
+└──────┬──────┘
+       │
+       ▼
+┌─────────────┐
+│ AUTO-ADVANCE│ ──→ Focus next cell
+└─────────────┘
+          </pre>
+        </div>
+      </div>
+
+      <div class="think-first">
+        <h4>Think About It First</h4>
+        <p>How would you detect if a character is a letter? What event would you listen for? How would you prevent invalid input from appearing?</p>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Solution: Letter Input Handler</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>function setupInputHandlers(game) {
+  document.querySelectorAll('.cell input').forEach(input => {
+    // Handle letter input
+    input.addEventListener('input', (e) => {
+      const value = e.target.value.toUpperCase();
+
+      // Only accept letters
+      if (/^[A-Z]$/.test(value)) {
+        e.target.value = value;
+        moveToNextCell(game);
+      } else {
+        e.target.value = '';  // Clear invalid input
+      }
+    });
+
+    // Handle special keys
+    input.addEventListener('keydown', (e) => {
+      handleKeyDown(e, game);
+    });
+
+    // Handle focus (update highlights)
+    input.addEventListener('focus', (e) => {
+      const row = parseInt(e.target.dataset.row);
+      const col = parseInt(e.target.dataset.col);
+      game.focusCell(row, col);
+    });
+  });
+}</code></pre>
+          </div>
+
+          <div class="code-explanation">
+            <h4>How This Works</h4>
+            <div class="code-line">
+              <code>addEventListener('input', ...)</code>
+              <span class="explanation">The 'input' event fires whenever the field's value changes. It's better than 'keydown' because it catches paste, autocorrect, and mobile keyboards.</span>
+            </div>
+            <div class="code-line">
+              <code>e.target.value.toUpperCase()</code>
+              <span class="explanation">We immediately convert to uppercase. The <code>e.target</code> is the input element that triggered the event.</span>
+            </div>
+            <div class="code-line">
+              <code>/^[A-Z]$/.test(value)</code>
+              <span class="explanation">A regular expression that matches exactly one uppercase letter. The <code>^</code> and <code>$</code> anchors ensure the entire string is just one character.</span>
+            </div>
+            <div class="code-line">
+              <code>e.target.value = ''</code>
+              <span class="explanation">If the input isn't a valid letter, we clear the field. This prevents numbers, symbols, or multiple characters from appearing.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="engineer-tip">
+        <h4>Why 'input' Event Instead of 'keydown'?</h4>
+        <p>The 'input' event is more reliable because it fires after the value has changed, regardless of HOW it changed:</p>
+        <ul>
+          <li><strong>Keyboard typing</strong> - works</li>
+          <li><strong>Paste from clipboard</strong> - works</li>
+          <li><strong>Mobile keyboard</strong> - works</li>
+          <li><strong>Voice input</strong> - works</li>
+          <li><strong>Autocomplete</strong> - works</li>
+        </ul>
+        <p>'keydown' only catches keyboard events, missing all these other input methods!</p>
+      </div>
+
+      <div class="pitfall">
+        <h4>The Regex Anchors Matter!</h4>
+        <p>Compare these regular expressions:</p>
+        <div class="code-block">
+          <div class="code-label">JavaScript</div>
+          <pre><code>/[A-Z]/.test("A1")    // true! (matches the 'A')
+/^[A-Z]$/.test("A1")  // false! (string must be ONLY one letter)
+
+// ^ = start of string
+// $ = end of string
+// Without them, the regex finds a match ANYWHERE in the string</code></pre>
+        </div>
+        <p>Always use <code>^</code> and <code>$</code> when you need to match the entire string, not just find a pattern within it.</p>
+      </div>
+
+      <h2>Auto-Advancing to the Next Cell</h2>
+
+      <p>After typing a letter, we automatically move focus to the next cell in the current word. This creates the fluid typing experience players expect.</p>
+
+      <div class="analogy">
+        <strong>Analogy:</strong> Auto-advance is like a typewriter's carriage return. After you type a letter, the carriage automatically moves to the next position. You don't have to manually advance it - that would make typing tedious. The same principle applies here.
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Solution: Auto-Advance Logic</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>function moveToNextCell(game) {
+  const { row, col } = game.currentPosition;
+  let nextRow = row;
+  let nextCol = col;
+
+  // Move based on current direction
+  if (game.currentDirection === 'across') {
+    nextCol = col + 1;
+  } else {
+    nextRow = row + 1;
+  }
+
+  // Only move if next cell is valid and part of current word
+  const nextCell = game.getCell(nextRow, nextCol);
+  if (nextCell && isInCurrentWord(nextRow, nextCol, game)) {
+    nextCell.focus();
+  }
+}
+
+function isInCurrentWord(row, col, game) {
+  if (!game.currentClue) return false;
+
+  const { row: startRow, col: startCol, length } = game.currentClue;
+
+  if (game.currentDirection === 'across') {
+    return row === startRow &&
+           col >= startCol &&
+           col < startCol + length;
+  } else {
+    return col === startCol &&
+           row >= startRow &&
+           row < startRow + length;
+  }
+}</code></pre>
+          </div>
+
+          <div class="code-explanation">
+            <h4>Understanding the Logic</h4>
+            <div class="code-line">
+              <code>game.currentDirection === 'across'</code>
+              <span class="explanation">We check the current direction to know which way to move. Across moves right (column++), Down moves down (row++).</span>
+            </div>
+            <div class="code-line">
+              <code>isInCurrentWord(nextRow, nextCol, game)</code>
+              <span class="explanation">We verify the next cell is still part of the current word. We don't want to jump to a different word or into a black cell.</span>
+            </div>
+            <div class="code-line">
+              <code>col >= startCol && col < startCol + length</code>
+              <span class="explanation">This checks if the column is within the word's bounds. For a word starting at column 2 with length 4, valid columns are 2, 3, 4, 5.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="challenge">
+        <h4>Trace the Logic</h4>
+        <p>Given: <code>currentDirection = 'across'</code>, <code>currentClue = { row: 2, col: 0, length: 5 }</code>, <code>currentPosition = { row: 2, col: 3 }</code></p>
+        <p>After typing a letter, what happens?</p>
+
+        <div class="solution-toggle" onclick="this.classList.toggle('open'); event.stopPropagation();">
+          <div class="solution-header">
+            <h4><span class="icon">💡</span> Answer</h4>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="solution-content">
+            <div class="memory-diagram">
+              <pre>
+<span class="comment">// Current state:</span>
+Row 2: [ L ][ O ][ G ][<span class="highlight"> I </span>][ C ]  ← currentPosition = (2, 3)
+              ↑               ↑
+           col 0           col 4
+
+<span class="comment">// moveToNextCell():</span>
+nextCol = 3 + 1 = 4
+nextRow = 2 (unchanged for 'across')
+
+<span class="comment">// isInCurrentWord(2, 4):</span>
+row === startRow?  2 === 2  ✓
+col >= startCol?   4 >= 0   ✓
+col < startCol + length?  4 < 0 + 5 = 5  ✓
+
+<span class="highlight">Result: Focus moves to cell (2, 4) - the 'C'</span>
+              </pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h2>Handling Special Keys</h2>
+
+      <p>Beyond letter input, we need to handle navigation keys, backspace, and the space bar for direction toggling.</p>
+
+      <div class="mental-model">
+        <h4>'input' vs 'keydown': Two Different Jobs</h4>
+        <p>Use the right event for the right job:</p>
+        <div class="memory-diagram">
+          <pre>
+<span class="comment">// 'input' event:</span>
+- Fires AFTER the value changes
+- Use for: letters, handling what was typed
+- Can't prevent the change (already happened)
+
+<span class="comment">// 'keydown' event:</span>
+- Fires BEFORE the value changes
+- Use for: navigation, special keys (arrows, Tab, Backspace)
+- Can preventDefault() to stop default behavior
+
+<span class="highlight">Rule of thumb:</span>
+- "What did they type?" → use 'input'
+- "What key did they press?" → use 'keydown'
+          </pre>
+        </div>
+      </div>
+
+      <div class="concept-box">
+        <h4>Why Use 'keydown' for Special Keys?</h4>
+        <p>The 'input' event only fires when the value changes. Keys like arrows, Tab, and Backspace (on empty cells) don't change the value, so we need 'keydown' to catch them. We also use <code>e.preventDefault()</code> to stop default browser behaviors (like Tab switching fields).</p>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Solution: Special Key Handler</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>function handleKeyDown(e, game) {
+  const row = parseInt(e.target.dataset.row);
+  const col = parseInt(e.target.dataset.col);
+
+  switch (e.key) {
+    case 'Backspace':
+      if (e.target.value === '') {
+        // Cell already empty - move backwards
+        e.preventDefault();
+        moveToPrevCell(game);
+      }
+      // If cell has content, let default behavior clear it
+      break;
+
+    case 'Tab':
+      e.preventDefault();
+      if (e.shiftKey) {
+        game.selectPreviousWord();
+      } else {
+        game.selectNextWord();
+      }
+      break;
+
+    case 'ArrowLeft':
+      e.preventDefault();
+      game.focusCell(row, col - 1);
+      break;
+
+    case 'ArrowRight':
+      e.preventDefault();
+      game.focusCell(row, col + 1);
+      break;
+
+    case 'ArrowUp':
+      e.preventDefault();
+      game.focusCell(row - 1, col);
+      break;
+
+    case 'ArrowDown':
+      e.preventDefault();
+      game.focusCell(row + 1, col);
+      break;
+
+    case ' ':  // Spacebar
+      e.preventDefault();
+      game.toggleDirection();
+      break;
+  }
+}</code></pre>
+          </div>
+
+          <div class="code-explanation">
+            <h4>Key Behaviors Explained</h4>
+            <div class="code-line">
+              <code>case 'Backspace':</code>
+              <span class="explanation">If the cell is empty, we move backwards. If it has content, we let the browser's default behavior delete it (then the 'input' event handles the empty state).</span>
+            </div>
+            <div class="code-line">
+              <code>e.shiftKey</code>
+              <span class="explanation">The event object tells us if Shift was held. Shift+Tab moves to the previous word, Tab alone moves to the next.</span>
+            </div>
+            <div class="code-line">
+              <code>e.preventDefault()</code>
+              <span class="explanation">Stops the browser's default action. Without this, Tab would jump to the next form field, arrows might scroll the page, etc.</span>
+            </div>
+            <div class="code-line">
+              <code>case ' ':</code>
+              <span class="explanation">Spacebar toggles between Across and Down direction. The space character is a single space in quotes.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pitfall">
+        <h4>Backspace: The Two-Phase Problem</h4>
+        <p>Backspace behavior is tricky because it needs to do two different things:</p>
+        <div class="memory-diagram">
+          <pre>
+<span class="comment">// Cell has content:</span>
+User presses Backspace
+  └─→ Browser deletes the letter (default behavior)
+  └─→ 'input' event fires (value changed)
+  └─→ We do nothing special
+
+<span class="comment">// Cell is already empty:</span>
+User presses Backspace
+  └─→ Browser would do nothing (nothing to delete)
+  └─→ But WE want to move backwards!
+  └─→ So we handle it in 'keydown' and preventDefault()
+
+<span class="highlight">The trick: only preventDefault() when the cell is empty!</span>
+          </pre>
+        </div>
+      </div>
+
+      <div class="debug-exercise">
+        <h4>Find the Bug</h4>
+        <p>This Backspace handler has an issue. What's wrong?</p>
+        <div class="code-block">
+          <div class="code-label">JavaScript</div>
+          <pre><code>case 'Backspace':
+  e.preventDefault();
+  if (e.target.value === '') {
+    moveToPrevCell(game);
+  }
+  break;</code></pre>
+        </div>
+
+        <div class="solution-toggle" onclick="this.classList.toggle('open'); event.stopPropagation();">
+          <div class="solution-header">
+            <h4><span class="icon">💡</span> Answer</h4>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="solution-content">
+            <p><strong>Bug:</strong> <code>preventDefault()</code> is called unconditionally, which means even when the cell HAS content, the browser won't delete it! The user presses Backspace, but nothing happens.</p>
+            <p><strong>Fix:</strong> Only call <code>preventDefault()</code> when the cell is empty:</p>
+            <div class="code-block">
+              <div class="code-label">JavaScript</div>
+              <pre><code>case 'Backspace':
+  if (e.target.value === '') {
+    e.preventDefault();  // Only prevent default when empty
+    moveToPrevCell(game);
+  }
+  // When cell has content, let browser delete it
+  break;</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="engineer-tip">
+        <h4>The switch Statement: Pattern Matching for Keys</h4>
+        <p>Using <code>switch</code> for key handling is cleaner than nested if-else:</p>
+        <div class="code-block">
+          <div class="code-label">JavaScript</div>
+          <pre><code>// Messy if-else chain:
+if (e.key === 'ArrowLeft') { ... }
+else if (e.key === 'ArrowRight') { ... }
+else if (e.key === 'ArrowUp') { ... }
+// ... continues...
+
+// Clean switch statement:
+switch (e.key) {
+  case 'ArrowLeft': ...; break;
+  case 'ArrowRight': ...; break;
+  case 'ArrowUp': ...; break;
+}</code></pre>
+        </div>
+        <p><strong>Don't forget the <code>break</code>!</strong> Without it, execution "falls through" to the next case.</p>
+      </div>
+
+      <div class="live-demo">
+        <h4>Live Demo: Try Typing!</h4>
+        <p style="text-align: center; color: var(--text-muted); margin-bottom: 1rem; font-size: 0.9rem;">
+          Click a clue, then type. Use arrow keys, Tab, Space, and Backspace.
+        </p>
+        <div class="demo-container">
+          <div id="demo-grid"></div>
+          <div class="demo-clues">
+            <h4>Across</h4>
+            <div id="demo-across"></div>
+            <h4 style="margin-top: 0.75rem;">Down</h4>
+            <div id="demo-down"></div>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <button class="btn btn-outline" onclick="checkAnswers()">Check Answers</button>
+          <button class="btn btn-outline" onclick="clearGrid()">Clear</button>
+        </div>
+      </div>
+
+      <h2>Validating Answers</h2>
+
+      <p>Players need feedback on their answers. There are two common approaches:</p>
+
+      <div class="concept-box">
+        <h4>Validation Strategies</h4>
+        <ul>
+          <li><strong>On-Demand:</strong> Player clicks "Check" to see errors - more challenging, traditional approach</li>
+          <li><strong>Real-Time:</strong> Instant feedback as you type - easier, good for learning</li>
+        </ul>
+        <p>Many modern crossword apps let users choose their preference in settings.</p>
+      </div>
+
+      <div class="mental-model">
+        <h4>Validation = Comparing Two Data Sources</h4>
+        <p>Validation is simple conceptually: compare what the user entered against the correct answer.</p>
+        <div class="memory-diagram">
+          <pre>
+<span class="comment">// The puzzle data (source of truth):</span>
+puzzle.grid[2][0] = 'L'  <span class="comment">// The correct letter</span>
+
+<span class="comment">// The user's input (what they typed):</span>
+input.value = 'X'  <span class="comment">// What's in the cell</span>
+
+<span class="comment">// Validation:</span>
+if (input.value === puzzle.grid[row][col]) {
+  <span class="highlight">✓ CORRECT</span>
+} else {
+  <span class="arrow">✗ INCORRECT</span>
+}
+          </pre>
+        </div>
+        <p>The tricky part is deciding WHEN to show this feedback.</p>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Solution: Check Answers On Demand</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>function checkAllAnswers(puzzle, game) {
+  for (let row = 0; row < puzzle.size; row++) {
+    for (let col = 0; col < puzzle.size; col++) {
+      const correctLetter = puzzle.grid[row][col];
+
+      // Skip black cells
+      if (correctLetter === null) continue;
+
+      const input = game.getCell(row, col);
+      const userLetter = input.value.toUpperCase();
+      const cell = input.parentElement;
+
+      // Clear previous validation state
+      cell.classList.remove('correct', 'incorrect');
+
+      if (userLetter === '') {
+        // Empty cell - no feedback
+        continue;
+      }
+
+      if (userLetter === correctLetter) {
+        cell.classList.add('correct');
+      } else {
+        cell.classList.add('incorrect');
+      }
+    }
+  }
+}</code></pre>
+          </div>
+
+          <div class="code-explanation">
+            <h4>How Validation Works</h4>
+            <div class="code-line">
+              <code>puzzle.grid[row][col]</code>
+              <span class="explanation">We compare against the solution stored in our puzzle data. The player never sees this - it's just for validation.</span>
+            </div>
+            <div class="code-line">
+              <code>cell.classList.remove('correct', 'incorrect')</code>
+              <span class="explanation">Clear previous states before applying new ones. This prevents cells from having both classes if checked multiple times.</span>
+            </div>
+            <div class="code-line">
+              <code>input.parentElement</code>
+              <span class="explanation">The input is inside a cell div. We add classes to the cell (for background color), not the input itself.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Solution: Real-Time Validation</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>function validateOnInput(input, puzzle) {
+  const row = parseInt(input.dataset.row);
+  const col = parseInt(input.dataset.col);
+  const correctLetter = puzzle.grid[row][col];
+  const userLetter = input.value.toUpperCase();
+  const cell = input.parentElement;
+
+  // Clear previous state
+  cell.classList.remove('correct', 'incorrect');
+
+  if (userLetter === '') return;
+
+  if (userLetter === correctLetter) {
+    cell.classList.add('correct');
+  } else {
+    cell.classList.add('incorrect');
+    // Optional: Add shake animation for wrong answers
+    cell.classList.add('shake');
+    setTimeout(() => cell.classList.remove('shake'), 300);
+  }
+}</code></pre>
+          </div>
+
+          <div class="code-explanation">
+            <h4>Real-Time Approach</h4>
+            <div class="code-line">
+              <code>Call this from input handler</code>
+              <span class="explanation">Add <code>validateOnInput(e.target, puzzle)</code> inside your input event listener to check each letter as it's typed.</span>
+            </div>
+            <div class="code-line">
+              <code>setTimeout(() => ..., 300)</code>
+              <span class="explanation">Remove the shake class after 300ms (the animation duration). This ensures the animation can play again on the next wrong letter.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="engineer-tip">
+        <h4>setTimeout for Animations: A Common Pattern</h4>
+        <p>When you add a CSS animation class, you often need to remove it later so it can trigger again:</p>
+        <div class="code-block">
+          <div class="code-label">JavaScript</div>
+          <pre><code>// Add animation class
+cell.classList.add('shake');
+
+// Remove it after animation completes
+setTimeout(() => {
+  cell.classList.remove('shake');
+}, 300);  // 300ms = animation duration</code></pre>
+        </div>
+        <p>Without removing the class, the animation only plays once. With this pattern, it plays every time an error occurs.</p>
+      </div>
+
+      <div class="challenge">
+        <h4>Design Challenge: What About Empty Cells?</h4>
+        <p>Our current validation shows nothing for empty cells. Is that the right choice? Consider these alternatives:</p>
+        <ul>
+          <li><strong>Option A:</strong> Empty cells stay neutral (current behavior)</li>
+          <li><strong>Option B:</strong> Empty cells get a "missing" style (e.g., yellow background)</li>
+          <li><strong>Option C:</strong> Count empty cells and show "X cells remaining"</li>
+        </ul>
+        <p>What are the tradeoffs of each approach? Which would you choose for a beginner-friendly puzzle vs a challenging one?</p>
+      </div>
+
+      <div class="exercise-box">
+        <h4>Exercise: Add Shake Animation</h4>
+        <p>Add this CSS to make incorrect letters shake:</p>
+        <div class="code-block">
+          <pre><code>@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+.cell.shake {
+  animation: shake 0.3s ease;
+}</code></pre>
+        </div>
+      </div>
+
+      <h2>Key Takeaways</h2>
+
+      <div class="tip-box">
+        <h4>What You Learned</h4>
+        <ul>
+          <li>Use <strong>'input' event</strong> for letter entry (catches all input methods)</li>
+          <li>Use <strong>'keydown' event</strong> for navigation keys (arrows, Tab, Backspace)</li>
+          <li><strong>Auto-advance</strong> after typing makes the game feel responsive</li>
+          <li><strong>Backspace</strong> should move backwards when the cell is already empty</li>
+          <li><strong>e.preventDefault()</strong> stops default browser behaviors for custom key handling</li>
+          <li>Offer <strong>validation options</strong> - not everyone wants immediate feedback</li>
+        </ul>
+      </div>
+
+      <div class="mental-model">
+        <h4>The Event Handling Mindset</h4>
+        <p>Event handling is about <strong>responding to user intent</strong>, not just keypresses:</p>
+        <div class="memory-diagram">
+          <pre>
+<span class="comment">// User intents we handle:</span>
+
+"I want to enter a letter"     → 'input' event → validate, accept, advance
+"I want to delete"             → 'keydown' Backspace → clear or move back
+"I want to move around"        → 'keydown' arrows → change focus
+"I want to go to next word"    → 'keydown' Tab → select next clue
+"I want to change direction"   → 'keydown' Space → toggle across/down
+
+<span class="highlight">Think about WHAT the user wants to do, then map that to events.</span>
+          </pre>
+        </div>
+      </div>
+
+      <div class="checkpoint">
+        <h3>Checkpoint Complete!</h3>
+        <p>Your crossword now handles input smoothly! In the final lesson, we'll add win detection and polish.</p>
+        <button class="btn btn-success" onclick="completeLesson(4)">Mark Lesson Complete</button>
+      </div>
+    </div>
+
+    <div class="lesson-navigation">
+      <a href="lesson3.html" class="btn btn-outline">&larr; Previous: Clue System</a>
+      <a href="lesson5.html" class="btn btn-primary">Next: Win Condition &rarr;</a>
+    </div>
+  </div>
+
+  <script>
+    const demoPuzzle = {
+      size: 5,
+      grid: [
+        ['H', 'T', 'M', 'L', null],
+        ['E', null, 'A', null, 'C'],
+        ['L', 'O', 'G', 'I', 'C'],
+        ['P', null, 'I', null, 'S'],
+        [null, 'A', 'C', 'E', 'S']
+      ],
+      clues: {
+        across: [
+          { number: 1, row: 0, col: 0, answer: 'HTML', clue: 'Web markup language' },
+          { number: 4, row: 2, col: 0, answer: 'LOGIC', clue: 'Reasoning system' },
+          { number: 6, row: 4, col: 1, answer: 'ACES', clue: 'Top cards' }
+        ],
+        down: [
+          { number: 1, row: 0, col: 0, answer: 'HELP', clue: 'Assistance' },
+          { number: 2, row: 0, col: 2, answer: 'MAGIC', clue: 'Illusion art' },
+          { number: 3, row: 1, col: 4, answer: 'CSS', clue: 'Styling language' }
+        ]
+      }
+    };
+
+    let cells = [];
+    let currentDirection = 'across';
+    let currentClue = null;
+    let currentPosition = { row: 0, col: 0 };
+
+    function getClueNumberMap(puzzle) {
+      const map = {};
+      let num = 1;
+      for (let row = 0; row < puzzle.size; row++) {
+        for (let col = 0; col < puzzle.size; col++) {
+          if (puzzle.grid[row][col] === null) continue;
+          const startsAcross = (col === 0 || puzzle.grid[row][col - 1] === null) &&
+                               (col + 1 < puzzle.size && puzzle.grid[row][col + 1] !== null);
+          const startsDown = (row === 0 || puzzle.grid[row - 1]?.[col] === null) &&
+                             (row + 1 < puzzle.size && puzzle.grid[row + 1]?.[col] !== null);
+          if (startsAcross || startsDown) {
+            map[`${row}-${col}`] = num++;
+          }
+        }
+      }
+      return map;
+    }
+
+    function renderDemo() {
+      const gridContainer = document.getElementById('demo-grid');
+      const grid = document.createElement('div');
+      grid.className = 'demo-grid';
+
+      const clueNumbers = getClueNumberMap(demoPuzzle);
+
+      for (let row = 0; row < demoPuzzle.size; row++) {
+        cells[row] = [];
+        for (let col = 0; col < demoPuzzle.size; col++) {
+          const cellValue = demoPuzzle.grid[row][col];
+          const cell = document.createElement('div');
+          cell.className = 'demo-cell';
+
+          if (cellValue === null) {
+            cell.classList.add('black');
+            cells[row][col] = null;
+          } else {
+            cell.classList.add('white');
+
+            const clueNum = clueNumbers[`${row}-${col}`];
+            if (clueNum) {
+              const numSpan = document.createElement('span');
+              numSpan.className = 'cell-num';
+              numSpan.textContent = clueNum;
+              cell.appendChild(numSpan);
+            }
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.maxLength = 1;
+            input.dataset.row = row;
+            input.dataset.col = col;
+
+            input.addEventListener('input', handleInput);
+            input.addEventListener('keydown', handleKeyDown);
+            input.addEventListener('focus', handleFocus);
+
+            cell.appendChild(input);
+            cells[row][col] = input;
+          }
+
+          grid.appendChild(cell);
+        }
+      }
+
+      gridContainer.innerHTML = '';
+      gridContainer.appendChild(grid);
+      renderClues();
+    }
+
+    function renderClues() {
+      document.getElementById('demo-across').innerHTML = demoPuzzle.clues.across.map(c =>
+        `<div class="clue-item" data-dir="across" data-num="${c.number}" data-row="${c.row}" data-col="${c.col}" data-len="${c.answer.length}">
+          <span class="clue-number">${c.number}.</span> ${c.clue}
+        </div>`
+      ).join('');
+
+      document.getElementById('demo-down').innerHTML = demoPuzzle.clues.down.map(c =>
+        `<div class="clue-item" data-dir="down" data-num="${c.number}" data-row="${c.row}" data-col="${c.col}" data-len="${c.answer.length}">
+          <span class="clue-number">${c.number}.</span> ${c.clue}
+        </div>`
+      ).join('');
+
+      document.querySelectorAll('.clue-item').forEach(item => {
+        item.addEventListener('click', () => selectClue(item));
+      });
+    }
+
+    function handleInput(e) {
+      const value = e.target.value.toUpperCase();
+      if (/^[A-Z]$/.test(value)) {
+        e.target.value = value;
+        moveToNext();
+      } else {
+        e.target.value = '';
+      }
+    }
+
+    function handleKeyDown(e) {
+      const row = parseInt(e.target.dataset.row);
+      const col = parseInt(e.target.dataset.col);
+
+      switch (e.key) {
+        case 'Backspace':
+          if (e.target.value === '') { e.preventDefault(); moveToPrev(); }
+          break;
+        case 'ArrowLeft': e.preventDefault(); focusCell(row, col - 1); break;
+        case 'ArrowRight': e.preventDefault(); focusCell(row, col + 1); break;
+        case 'ArrowUp': e.preventDefault(); focusCell(row - 1, col); break;
+        case 'ArrowDown': e.preventDefault(); focusCell(row + 1, col); break;
+        case ' ': e.preventDefault(); toggleDirection(); break;
+        case 'Tab': e.preventDefault(); selectNextWord(e.shiftKey); break;
+      }
+    }
+
+    function handleFocus(e) {
+      currentPosition = { row: parseInt(e.target.dataset.row), col: parseInt(e.target.dataset.col) };
+      updateHighlights();
+    }
+
+    function selectClue(item) {
+      currentDirection = item.dataset.dir;
+      currentClue = { number: parseInt(item.dataset.num), row: parseInt(item.dataset.row), col: parseInt(item.dataset.col), length: parseInt(item.dataset.len) };
+      currentPosition = { row: currentClue.row, col: currentClue.col };
+      updateHighlights();
+      cells[currentClue.row][currentClue.col]?.focus();
+    }
+
+    function moveToNext() {
+      let { row, col } = currentPosition;
+      if (currentDirection === 'across') col++; else row++;
+      if (cells[row]?.[col] && isInCurrentWord(row, col)) cells[row][col].focus();
+    }
+
+    function moveToPrev() {
+      let { row, col } = currentPosition;
+      if (currentDirection === 'across') col--; else row--;
+      if (cells[row]?.[col] && isInCurrentWord(row, col)) cells[row][col].focus();
+    }
+
+    function focusCell(row, col) { if (cells[row]?.[col]) cells[row][col].focus(); }
+
+    function isInCurrentWord(row, col) {
+      if (!currentClue) return true;
+      if (currentDirection === 'across') return row === currentClue.row && col >= currentClue.col && col < currentClue.col + currentClue.length;
+      return col === currentClue.col && row >= currentClue.row && row < currentClue.row + currentClue.length;
+    }
+
+    function toggleDirection() {
+      currentDirection = currentDirection === 'across' ? 'down' : 'across';
+      findClueAtPosition(currentPosition.row, currentPosition.col);
+      updateHighlights();
+    }
+
+    function findClueAtPosition(row, col) {
+      const clues = currentDirection === 'across' ? demoPuzzle.clues.across : demoPuzzle.clues.down;
+      for (const c of clues) {
+        const endRow = currentDirection === 'down' ? c.row + c.answer.length - 1 : c.row;
+        const endCol = currentDirection === 'across' ? c.col + c.answer.length - 1 : c.col;
+        if (row >= c.row && row <= endRow && col >= c.col && col <= endCol) {
+          currentClue = { number: c.number, row: c.row, col: c.col, length: c.answer.length };
+          return;
+        }
+      }
+    }
+
+    function selectNextWord(backwards) {
+      const allClues = [...demoPuzzle.clues.across.map(c => ({...c, dir: 'across'})), ...demoPuzzle.clues.down.map(c => ({...c, dir: 'down'}))];
+      const idx = allClues.findIndex(c => c.number === currentClue?.number && c.dir === currentDirection);
+      const next = backwards ? (idx - 1 + allClues.length) % allClues.length : (idx + 1) % allClues.length;
+      const nextClue = allClues[next];
+      currentDirection = nextClue.dir;
+      currentClue = { number: nextClue.number, row: nextClue.row, col: nextClue.col, length: nextClue.answer.length };
+      currentPosition = { row: nextClue.row, col: nextClue.col };
+      updateHighlights();
+      cells[nextClue.row][nextClue.col]?.focus();
+    }
+
+    function updateHighlights() {
+      document.querySelectorAll('.demo-cell').forEach(c => c.classList.remove('highlighted', 'active'));
+      document.querySelectorAll('.clue-item').forEach(c => c.classList.remove('selected'));
+      if (!currentClue) return;
+      for (let i = 0; i < currentClue.length; i++) {
+        const r = currentDirection === 'across' ? currentClue.row : currentClue.row + i;
+        const c = currentDirection === 'across' ? currentClue.col + i : currentClue.col;
+        if (cells[r]?.[c]) cells[r][c].parentElement.classList.add('highlighted');
+      }
+      if (cells[currentPosition.row]?.[currentPosition.col]) cells[currentPosition.row][currentPosition.col].parentElement.classList.add('active');
+      document.querySelector(`.clue-item[data-num="${currentClue.number}"][data-dir="${currentDirection}"]`)?.classList.add('selected');
+    }
+
+    function checkAnswers() {
+      for (let row = 0; row < demoPuzzle.size; row++) {
+        for (let col = 0; col < demoPuzzle.size; col++) {
+          const correct = demoPuzzle.grid[row][col];
+          if (correct === null || !cells[row][col]) continue;
+          const input = cells[row][col];
+          const user = input.value.toUpperCase();
+          const cell = input.parentElement;
+          cell.classList.remove('correct', 'incorrect');
+          if (user === '') continue;
+          cell.classList.add(user === correct ? 'correct' : 'incorrect');
+        }
+      }
+    }
+
+    function clearGrid() {
+      for (let row = 0; row < demoPuzzle.size; row++) {
+        for (let col = 0; col < demoPuzzle.size; col++) {
+          if (cells[row][col]) {
+            cells[row][col].value = '';
+            cells[row][col].parentElement.classList.remove('correct', 'incorrect');
+          }
+        }
+      }
+    }
+
+    function completeLesson(lessonNum) {
+      const completed = JSON.parse(localStorage.getItem('crossword-tutorial-progress') || '[]');
+      if (!completed.includes(lessonNum)) {
+        completed.push(lessonNum);
+        localStorage.setItem('crossword-tutorial-progress', JSON.stringify(completed));
+      }
+      event.target.textContent = 'Completed!';
+      event.target.disabled = true;
+    }
+
+    renderDemo();
+
+    const completed = JSON.parse(localStorage.getItem('crossword-tutorial-progress') || '[]');
+    if (completed.includes(4)) {
+      const btn = document.querySelector('.checkpoint .btn-success');
+      if (btn) { btn.textContent = 'Completed!'; btn.disabled = true; }
+    }
+  </script>
+</body>
+</html>

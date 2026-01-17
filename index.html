@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Build a 5x5 Crossword Game - Interactive Tutorial</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Build a 5x5 Crossword Game</h1>
+      <p>An interactive tutorial for intermediate web developers</p>
+    </header>
+
+    <div class="progress-container">
+      <div class="progress-header">
+        <span>Your Progress</span>
+        <span id="progress-text">0 / 5 Lessons Complete</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <section class="prerequisite-section" style="margin-bottom: 2rem;">
+      <a href="lessons/lesson0.html" class="lesson-card prerequisite" style="background: linear-gradient(135deg, rgba(155, 89, 182, 0.15), rgba(74, 144, 217, 0.15)); border-color: #9b59b6;">
+        <div class="lesson-header">
+          <div class="lesson-number" style="background: linear-gradient(135deg, #9b59b6, #3498db);">0</div>
+          <h2 class="lesson-title">JavaScript Refresher</h2>
+          <span style="background: rgba(155, 89, 182, 0.3); padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.75rem; color: #c39bd3;">Optional</span>
+        </div>
+        <p class="lesson-description">
+          Quick syntax review for developers coming from Python or Java. Covers modern JS patterns
+          you'll use throughout the tutorial: arrow functions, array methods, destructuring, and DOM basics.
+        </p>
+        <div class="lesson-topics">
+          <span class="topic-tag">ES6+ Syntax</span>
+          <span class="topic-tag">Array Methods</span>
+          <span class="topic-tag">DOM Basics</span>
+        </div>
+      </a>
+    </section>
+
+    <section class="lessons-grid">
+      <a href="lessons/lesson1.html" class="lesson-card" data-lesson="1">
+        <div class="lesson-header">
+          <div class="lesson-number">1</div>
+          <h2 class="lesson-title">Grid Structure & Data Model</h2>
+        </div>
+        <p class="lesson-description">
+          Design the data structure for your crossword puzzle. Learn how to represent the grid,
+          black cells, and clues in JavaScript.
+        </p>
+        <div class="lesson-topics">
+          <span class="topic-tag">Data Structures</span>
+          <span class="topic-tag">2D Arrays</span>
+          <span class="topic-tag">JSON Schema</span>
+        </div>
+      </a>
+
+      <a href="lessons/lesson2.html" class="lesson-card" data-lesson="2">
+        <div class="lesson-header">
+          <div class="lesson-number">2</div>
+          <h2 class="lesson-title">Rendering the Interactive Grid</h2>
+        </div>
+        <p class="lesson-description">
+          Build the visual grid using CSS Grid. Create dynamic cell generation and
+          style the crossword with a professional look.
+        </p>
+        <div class="lesson-topics">
+          <span class="topic-tag">CSS Grid</span>
+          <span class="topic-tag">DOM Manipulation</span>
+          <span class="topic-tag">Dynamic Rendering</span>
+        </div>
+      </a>
+
+      <a href="lessons/lesson3.html" class="lesson-card" data-lesson="3">
+        <div class="lesson-header">
+          <div class="lesson-number">3</div>
+          <h2 class="lesson-title">Clue System & Navigation</h2>
+        </div>
+        <p class="lesson-description">
+          Implement the clue display panel. Connect clues to grid cells and add
+          click-to-highlight navigation.
+        </p>
+        <div class="lesson-topics">
+          <span class="topic-tag">Event Handling</span>
+          <span class="topic-tag">UI State</span>
+          <span class="topic-tag">Accessibility</span>
+        </div>
+      </a>
+
+      <a href="lessons/lesson4.html" class="lesson-card" data-lesson="4">
+        <div class="lesson-header">
+          <div class="lesson-number">4</div>
+          <h2 class="lesson-title">Input Handling & Validation</h2>
+        </div>
+        <p class="lesson-description">
+          Handle keyboard input, auto-advance between cells, and implement
+          real-time answer validation.
+        </p>
+        <div class="lesson-topics">
+          <span class="topic-tag">Keyboard Events</span>
+          <span class="topic-tag">Input Validation</span>
+          <span class="topic-tag">Focus Management</span>
+        </div>
+      </a>
+
+      <a href="lessons/lesson5.html" class="lesson-card" data-lesson="5">
+        <div class="lesson-header">
+          <div class="lesson-number">5</div>
+          <h2 class="lesson-title">Win Condition & Polish</h2>
+        </div>
+        <p class="lesson-description">
+          Detect puzzle completion, add visual feedback, and implement
+          optional features like hints and a timer.
+        </p>
+        <div class="lesson-topics">
+          <span class="topic-tag">Game Logic</span>
+          <span class="topic-tag">Animations</span>
+          <span class="topic-tag">Local Storage</span>
+        </div>
+      </a>
+    </section>
+
+    <div class="final-project">
+      <h2>Final Project: Build Your Own Crossword</h2>
+      <p style="text-align: center; margin-bottom: 1.5rem; color: var(--text-muted);">
+        After completing all lessons, you'll have all the knowledge to create your own custom crossword puzzle!
+      </p>
+      <div style="text-align: center;">
+        <a href="lessons/final-project.html" class="btn btn-primary">Start Final Project</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Progress tracking system
+    const TOTAL_LESSONS = 5;
+
+    function getCompletedLessons() {
+      const completed = localStorage.getItem('crossword-tutorial-progress');
+      return completed ? JSON.parse(completed) : [];
+    }
+
+    function updateProgressDisplay() {
+      const completed = getCompletedLessons();
+      const progressText = document.getElementById('progress-text');
+      const progressFill = document.getElementById('progress-fill');
+
+      progressText.textContent = `${completed.length} / ${TOTAL_LESSONS} Lessons Complete`;
+      progressFill.style.width = `${(completed.length / TOTAL_LESSONS) * 100}%`;
+
+      // Update lesson cards
+      document.querySelectorAll('.lesson-card').forEach(card => {
+        const lessonNum = parseInt(card.dataset.lesson);
+        if (completed.includes(lessonNum)) {
+          card.classList.add('completed');
+        }
+      });
+    }
+
+    // Reset progress (for development/testing)
+    function resetProgress() {
+      localStorage.removeItem('crossword-tutorial-progress');
+      location.reload();
+    }
+
+    // Initialize on page load
+    updateProgressDisplay();
+  </script>
+</body>
+</html>

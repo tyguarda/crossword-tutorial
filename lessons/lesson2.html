@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 2: Rendering the Interactive Grid | Crossword Tutorial</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .demo-grid {
+      display: inline-grid;
+      gap: 2px;
+      background: #333;
+      padding: 3px;
+      border-radius: 4px;
+    }
+    .demo-grid.size-5 {
+      grid-template-columns: repeat(5, 48px);
+    }
+    .demo-cell {
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      font-size: 1.4rem;
+      font-weight: bold;
+    }
+    .demo-cell.white {
+      background: white;
+      color: #333;
+    }
+    .demo-cell.black {
+      background: #333;
+    }
+    .demo-cell input {
+      width: 100%;
+      height: 100%;
+      border: none;
+      text-align: center;
+      font-size: 1.4rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      background: transparent;
+    }
+    .demo-cell input:focus {
+      outline: none;
+      background: #e3f2fd;
+    }
+    .demo-cell .cell-num {
+      position: absolute;
+      top: 2px;
+      left: 4px;
+      font-size: 0.65rem;
+      font-weight: normal;
+      color: #666;
+    }
+    .live-demo {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 2rem;
+      margin: 1.5rem 0;
+      text-align: center;
+    }
+    .live-demo h4 {
+      margin-bottom: 1rem;
+      color: var(--primary);
+    }
+    .css-visual {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+      margin: 1.5rem 0;
+      flex-wrap: wrap;
+    }
+    .css-visual .arrow {
+      font-size: 2rem;
+      color: var(--primary);
+    }
+    .css-demo-box {
+      background: var(--border);
+      padding: 1rem;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .css-demo-box p {
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Enhanced teaching component styles */
+    .mental-model {
+      background: linear-gradient(135deg, rgba(46, 204, 113, 0.15), rgba(39, 174, 96, 0.1));
+      border: 2px solid #27ae60;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .mental-model h4 {
+      color: #27ae60;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .mental-model h4::before {
+      content: "🧠";
+    }
+    .pitfall {
+      background: linear-gradient(135deg, rgba(231, 76, 60, 0.15), rgba(192, 57, 43, 0.1));
+      border: 2px solid #e74c3c;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .pitfall h4 {
+      color: #e74c3c;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .pitfall h4::before {
+      content: "⚠️";
+    }
+    .engineer-tip {
+      background: linear-gradient(135deg, rgba(155, 89, 182, 0.15), rgba(142, 68, 173, 0.1));
+      border: 2px solid #9b59b6;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .engineer-tip h4 {
+      color: #9b59b6;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .engineer-tip h4::before {
+      content: "💡";
+    }
+    .challenge {
+      background: linear-gradient(135deg, rgba(241, 196, 15, 0.15), rgba(243, 156, 18, 0.1));
+      border: 2px solid #f1c40f;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .challenge h4 {
+      color: #f1c40f;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .challenge h4::before {
+      content: "🎯";
+    }
+    .debug-exercise {
+      background: linear-gradient(135deg, rgba(52, 152, 219, 0.15), rgba(41, 128, 185, 0.1));
+      border: 2px solid #3498db;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .debug-exercise h4 {
+      color: #3498db;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .debug-exercise h4::before {
+      content: "🔍";
+    }
+    .analogy {
+      border-left: 4px solid #3498db;
+      padding: 1rem 1.5rem;
+      margin: 1.5rem 0;
+      background: rgba(52, 152, 219, 0.1);
+      font-style: italic;
+    }
+    .analogy strong {
+      color: #3498db;
+    }
+    .memory-diagram {
+      background: #1a1a2e;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.85rem;
+      overflow-x: auto;
+    }
+    .memory-diagram pre {
+      margin: 0;
+      color: #a8dadc;
+    }
+    .memory-diagram .comment {
+      color: #6c757d;
+    }
+    .memory-diagram .highlight {
+      color: #f1c40f;
+    }
+    .memory-diagram .arrow {
+      color: #e74c3c;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="lesson-nav">
+      <a href="../index.html" class="back-link">&larr; Back to Lessons</a>
+      <span>Lesson 2 of 5</span>
+    </nav>
+
+    <header>
+      <h1>Rendering the Interactive Grid</h1>
+      <p>Build the visual crossword using CSS Grid and DOM manipulation</p>
+    </header>
+
+    <div class="lesson-content">
+      <h2>From Data to Display</h2>
+
+      <p>In Lesson 1, we designed our puzzle data structure. Now we need to transform that data into a visual, interactive grid. This process has two parts:</p>
+
+      <div class="mental-model">
+        <h4>The Rendering Pipeline</h4>
+        <p>Think of rendering as a <strong>translation process</strong>. Your data is written in "JavaScript language" and needs to be translated into "HTML/CSS language" that the browser can display.</p>
+        <div class="memory-diagram">
+          <pre>
+<span class="comment">// The rendering pipeline:</span>
+
+   DATA (JavaScript)          →        DOM (HTML)           →      PIXELS (Screen)
+   ┌─────────────────┐              ┌─────────────┐              ┌─────────────┐
+   │ grid[0][0] = 'C'│     JS       │ &lt;div&gt;       │   Browser    │ ┌───┐       │
+   │ grid[0][1] = 'O'│   ──────→    │   &lt;input&gt;   │   ──────→    │ │ C │       │
+   │ grid[0][2] = 'D'│  generates   │ &lt;/div&gt;      │   renders    │ └───┘       │
+   └─────────────────┘              └─────────────┘              └─────────────┘
+
+<span class="highlight">Your job: Write the translation function (the middle arrow)</span>
+          </pre>
+        </div>
+        <p>The browser handles the last step (DOM → pixels). You just need to create the right DOM elements from your data.</p>
+      </div>
+
+      <div class="concept-box">
+        <h4>The Two-Step Rendering Process</h4>
+        <ol>
+          <li><strong>CSS Layout:</strong> Define how the grid should look (size, spacing, colors)</li>
+          <li><strong>JavaScript Generation:</strong> Dynamically create HTML elements from our puzzle data</li>
+        </ol>
+        <p>We use JavaScript to generate the grid (rather than writing 25 HTML elements by hand) because the same code can render <em>any</em> puzzle - just swap the data!</p>
+      </div>
+
+      <div class="analogy">
+        <strong>Analogy:</strong> Imagine you're a chef with a recipe (your data) and a kitchen (the browser). You don't serve the recipe to customers - you use the recipe to create the actual food. JavaScript is like your cooking skills: it transforms the recipe (data) into the dish (visual grid) that customers can actually eat (interact with).
+      </div>
+
+      <h2>Understanding CSS Grid</h2>
+
+      <p>CSS Grid is a layout system designed specifically for two-dimensional layouts - perfect for a crossword! Let's understand the key properties:</p>
+
+      <div class="mental-model">
+        <h4>CSS Grid = Invisible Table</h4>
+        <p>Think of CSS Grid as an invisible table structure. You're defining the <strong>rows and columns up front</strong>, and then items flow into cells automatically. Unlike Flexbox (which is 1D), Grid gives you precise control over both dimensions at once.</p>
+        <div class="memory-diagram">
+          <pre>
+<span class="comment">// grid-template-columns: repeat(5, 50px)</span>
+<span class="comment">// This creates:</span>
+
+     col 0   col 1   col 2   col 3   col 4
+     50px    50px    50px    50px    50px
+   ┌───────┬───────┬───────┬───────┬───────┐
+   │       │       │       │       │       │  row 0
+   ├───────┼───────┼───────┼───────┼───────┤
+   │       │       │       │       │       │  row 1
+   ├───────┼───────┼───────┼───────┼───────┤
+   │       │       │       │       │       │  row 2
+   ...
+
+<span class="highlight">Items fill left-to-right, top-to-bottom automatically!</span>
+          </pre>
+        </div>
+      </div>
+
+      <div class="step-breakdown">
+        <h4>Essential CSS Grid Properties</h4>
+        <div class="step">
+          <div class="step-number">1</div>
+          <div class="step-content">
+            <h5><code>display: grid</code></h5>
+            <p>Turns an element into a grid container. All direct children become grid items that can be arranged in rows and columns.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">2</div>
+          <div class="step-content">
+            <h5><code>grid-template-columns</code></h5>
+            <p>Defines the number and size of columns. <code>repeat(5, 50px)</code> creates 5 columns, each 50 pixels wide.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">3</div>
+          <div class="step-content">
+            <h5><code>gap</code></h5>
+            <p>Sets the space between grid items. For crosswords, a small gap (2px) creates the appearance of cell borders.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="engineer-tip">
+        <h4>Why <code>inline-grid</code> Instead of <code>grid</code>?</h4>
+        <p><code>display: grid</code> makes the container a block-level element that takes up the full width. <code>display: inline-grid</code> makes it only as wide as its content - perfect for centering a fixed-size crossword.</p>
+        <div class="code-block">
+          <div class="code-label">CSS</div>
+          <pre><code>/* Block grid - stretches to full width */
+.container { display: grid; }
+
+/* Inline grid - shrinks to fit content */
+.crossword-grid { display: inline-grid; }</code></pre>
+        </div>
+        <p><strong>Rule of thumb:</strong> Use <code>inline-grid</code> when you want to center the grid or place it alongside other content.</p>
+      </div>
+
+      <div class="think-first">
+        <h4>Think About It First</h4>
+        <p>How would you create a 5x5 grid of 50px cells with 2px gaps between them? What CSS properties would you use?</p>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Solution: CSS Grid Styles</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <div class="code-block">
+            <div class="code-label">CSS</div>
+            <pre><code>.crossword-grid {
+  display: inline-grid;
+  grid-template-columns: repeat(5, 50px);
+  gap: 2px;
+  background: #333;
+  padding: 2px;
+}</code></pre>
+          </div>
+
+          <div class="code-explanation">
+            <h4>Line-by-Line Breakdown</h4>
+            <div class="code-line">
+              <code>display: inline-grid</code>
+              <span class="explanation">Makes this a grid container that only takes up as much width as needed (unlike <code>grid</code> which stretches full width). This lets us center the grid easily.</span>
+            </div>
+            <div class="code-line">
+              <code>grid-template-columns: repeat(5, 50px)</code>
+              <span class="explanation">Creates 5 columns, each exactly 50 pixels wide. The <code>repeat()</code> function is shorthand for writing <code>50px 50px 50px 50px 50px</code>.</span>
+            </div>
+            <div class="code-line">
+              <code>gap: 2px</code>
+              <span class="explanation">Adds 2 pixels of space between each cell. Combined with the dark background, this creates the appearance of cell borders without using actual CSS borders.</span>
+            </div>
+            <div class="code-line">
+              <code>background: #333</code>
+              <span class="explanation">The dark background "shows through" the gaps between cells, creating the grid line effect. This is a clever trick - we're not drawing lines, we're revealing the container's background!</span>
+            </div>
+            <div class="code-line">
+              <code>padding: 2px</code>
+              <span class="explanation">Adds space around the outer edge, matching the gap size. This ensures the border around the grid looks the same thickness as the internal grid lines.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="concept-box">
+        <h4>The Background Trick Explained</h4>
+        <div class="css-visual">
+          <div class="css-demo-box">
+            <div style="display: inline-grid; grid-template-columns: repeat(3, 30px); gap: 0; background: white;">
+              <div style="width: 30px; height: 30px; background: white; border: 1px solid #ccc;"></div>
+              <div style="width: 30px; height: 30px; background: white; border: 1px solid #ccc;"></div>
+              <div style="width: 30px; height: 30px; background: white; border: 1px solid #ccc;"></div>
+              <div style="width: 30px; height: 30px; background: white; border: 1px solid #ccc;"></div>
+              <div style="width: 30px; height: 30px; background: white; border: 1px solid #ccc;"></div>
+              <div style="width: 30px; height: 30px; background: white; border: 1px solid #ccc;"></div>
+            </div>
+            <p>Using borders (uneven)</p>
+          </div>
+          <span class="arrow">→</span>
+          <div class="css-demo-box">
+            <div style="display: inline-grid; grid-template-columns: repeat(3, 30px); gap: 2px; background: #333; padding: 2px;">
+              <div style="width: 30px; height: 30px; background: white;"></div>
+              <div style="width: 30px; height: 30px; background: white;"></div>
+              <div style="width: 30px; height: 30px; background: white;"></div>
+              <div style="width: 30px; height: 30px; background: white;"></div>
+              <div style="width: 30px; height: 30px; background: white;"></div>
+              <div style="width: 30px; height: 30px; background: white;"></div>
+            </div>
+            <p>Using gap + background (clean!)</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="pitfall">
+        <h4>The Double Border Problem</h4>
+        <p>When cells have individual borders, adjacent cells create a "double border" where they meet - 2px instead of 1px. The gap+background technique avoids this entirely.</p>
+        <div class="memory-diagram">
+          <pre>
+<span class="comment">// With borders:</span>
+┌─────┬─────┐
+│     │     │   ← Outer border: 1px
+├─────┼─────┤   ← Inner border: 2px (1px + 1px from adjacent cells)
+│     │     │
+└─────┴─────┘
+
+<span class="comment">// With gap + background:</span>
+╔═════╤═════╗
+║     │     ║   ← All "borders" are exactly 2px (the gap)
+╟─────┼─────╢
+║     │     ║
+╚═════╧═════╝
+          </pre>
+        </div>
+      </div>
+
+      <h2>Styling Individual Cells</h2>
+
+      <p>Each cell in our grid needs specific styling for white cells, black cells, and the input fields where users type letters.</p>
+
+      <div class="mental-model">
+        <h4>Cells as Containers</h4>
+        <p>Each cell is a <strong>container</strong> that can hold different things:</p>
+        <ul>
+          <li><strong>Black cells:</strong> Just an empty dark box (no children)</li>
+          <li><strong>White cells:</strong> Container with an <code>&lt;input&gt;</code> child (and maybe a number label)</li>
+        </ul>
+        <p>The input field is a <strong>child element</strong> that fills the entire cell. We use <code>width: 100%</code> and <code>height: 100%</code> to stretch it.</p>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Solution: Cell Styles</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <div class="code-block">
+            <div class="code-label">CSS</div>
+            <pre><code>.cell {
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.cell.white {
+  background: white;
+}
+
+.cell.black {
+  background: #333;
+}
+
+.cell-number {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  font-size: 10px;
+  color: #666;
+}
+
+.cell input {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: transparent;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.cell input:focus {
+  outline: none;
+  background: #e3f2fd;
+}</code></pre>
+          </div>
+
+          <div class="code-explanation">
+            <h4>Understanding the Cell Styles</h4>
+            <div class="code-line">
+              <code>display: flex; align-items: center; justify-content: center;</code>
+              <span class="explanation">These three properties center any content inside the cell - both horizontally and vertically. This is a common CSS pattern for centering.</span>
+            </div>
+            <div class="code-line">
+              <code>position: relative</code>
+              <span class="explanation">Required for positioning the clue number. When a child has <code>position: absolute</code>, it positions relative to the nearest parent with <code>position: relative</code>.</span>
+            </div>
+            <div class="code-line">
+              <code>.cell.white</code>
+              <span class="explanation">This selector targets elements with BOTH classes: <code>cell</code> AND <code>white</code>. We'll add these classes dynamically in JavaScript based on the puzzle data.</span>
+            </div>
+            <div class="code-line">
+              <code>text-transform: uppercase</code>
+              <span class="explanation">Automatically converts any typed letter to uppercase. Crosswords traditionally use capital letters, and this saves us from handling it in JavaScript.</span>
+            </div>
+            <div class="code-line">
+              <code>background: #e3f2fd</code>
+              <span class="explanation">A light blue background on focus. This visual feedback shows the user which cell is currently active - essential for good user experience.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="engineer-tip">
+        <h4>Let CSS Do the Work</h4>
+        <p>Notice how <code>text-transform: uppercase</code> handles letter capitalization. A junior developer might write JavaScript to convert each keystroke to uppercase. A senior developer lets CSS handle it automatically.</p>
+        <p><strong>Principle:</strong> If CSS can do it, let CSS do it. CSS is faster (runs in the browser's rendering engine) and less code to maintain.</p>
+      </div>
+
+      <h2>Generating the Grid with JavaScript</h2>
+
+      <p>Now for the exciting part - using JavaScript to read our puzzle data and create the actual HTML elements. This is called <strong>DOM manipulation</strong>.</p>
+
+      <div class="concept-box">
+        <h4>What is the DOM?</h4>
+        <p>The <strong>Document Object Model (DOM)</strong> is the browser's representation of your HTML page as a tree of objects. JavaScript can create, modify, and delete these objects to change what appears on the page.</p>
+        <p>Key methods we'll use:</p>
+        <ul>
+          <li><code>document.createElement('div')</code> - Creates a new HTML element</li>
+          <li><code>element.className = 'cell'</code> - Sets the element's CSS class(es)</li>
+          <li><code>element.appendChild(child)</code> - Adds a child element inside a parent</li>
+          <li><code>document.getElementById('id')</code> - Finds an existing element by its ID</li>
+        </ul>
+      </div>
+
+      <div class="mental-model">
+        <h4>Building with LEGO Blocks</h4>
+        <p>DOM manipulation is like building with LEGO. Each element is a block, and you:</p>
+        <ol>
+          <li><strong>Create blocks:</strong> <code>createElement()</code> makes a new block</li>
+          <li><strong>Customize blocks:</strong> Set <code>className</code>, <code>textContent</code>, attributes</li>
+          <li><strong>Connect blocks:</strong> <code>appendChild()</code> snaps a child onto a parent</li>
+        </ol>
+        <p>You build the whole structure in memory (invisible), then attach it to the page (visible) all at once.</p>
+      </div>
+
+      <div class="analogy">
+        <strong>Analogy:</strong> Imagine you're building a house. <code>createElement</code> is like getting a brick from the pile. Setting properties is like painting the brick. <code>appendChild</code> is like cementing the brick in place. The house doesn't appear in the neighborhood until you call that final <code>appendChild</code> to the container that's actually on the page.
+      </div>
+
+      <div class="think-first">
+        <h4>Think About It First</h4>
+        <p>Given a 2D puzzle grid, how would you loop through it to create a cell element for each position? What information do you need to know for each cell?</p>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Solution: Grid Rendering Function</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>function renderGrid(puzzle, containerId) {
+  // Find where to put our grid
+  const container = document.getElementById(containerId);
+
+  // Create the grid container
+  const grid = document.createElement('div');
+  grid.className = 'crossword-grid';
+
+  // Get clue numbers for cell labeling
+  const clueNumbers = getClueNumberMap(puzzle);
+
+  // Loop through each row
+  for (let row = 0; row < puzzle.size; row++) {
+    // Loop through each column in this row
+    for (let col = 0; col < puzzle.size; col++) {
+      // Get what's at this position (letter or null)
+      const cellValue = puzzle.grid[row][col];
+
+      // Create the cell element
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+
+      // Store position as data attributes (useful later)
+      cell.dataset.row = row;
+      cell.dataset.col = col;
+
+      if (cellValue === null) {
+        // This is a black cell
+        cell.classList.add('black');
+      } else {
+        // This is a white cell
+        cell.classList.add('white');
+
+        // Add clue number if this cell starts a word
+        const clueNum = clueNumbers[`${row}-${col}`];
+        if (clueNum) {
+          const numSpan = document.createElement('span');
+          numSpan.className = 'cell-number';
+          numSpan.textContent = clueNum;
+          cell.appendChild(numSpan);
+        }
+
+        // Add input field for letter entry
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.maxLength = 1;
+        input.dataset.row = row;
+        input.dataset.col = col;
+        cell.appendChild(input);
+      }
+
+      // Add this cell to the grid
+      grid.appendChild(cell);
+    }
+  }
+
+  // Add the complete grid to the page
+  container.appendChild(grid);
+}</code></pre>
+          </div>
+
+          <div class="code-explanation">
+            <h4>Step-by-Step Walkthrough</h4>
+            <div class="code-line">
+              <code>document.getElementById(containerId)</code>
+              <span class="explanation">We find the container element where we'll insert our grid. This allows us to place the grid anywhere on the page by passing different IDs.</span>
+            </div>
+            <div class="code-line">
+              <code>for (let row = 0; row < puzzle.size; row++)</code>
+              <span class="explanation">Nested loops scan every position in the grid. The outer loop iterates rows (top to bottom), the inner loop iterates columns (left to right).</span>
+            </div>
+            <div class="code-line">
+              <code>cell.dataset.row = row</code>
+              <span class="explanation">Data attributes (<code>data-*</code>) let us store custom data on HTML elements. Later, when handling events, we can read these to know which cell was clicked.</span>
+            </div>
+            <div class="code-line">
+              <code>cell.classList.add('black')</code>
+              <span class="explanation">The <code>classList</code> API is the modern way to add/remove CSS classes. We add 'black' or 'white' based on whether the cell value is null.</span>
+            </div>
+            <div class="code-line">
+              <code>clueNumbers[`${row}-${col}`]</code>
+              <span class="explanation">We use template literals to create a key like "0-0" or "2-3". This looks up whether this position should display a clue number.</span>
+            </div>
+            <div class="code-line">
+              <code>input.maxLength = 1</code>
+              <span class="explanation">Each cell only holds one letter. Setting maxLength prevents users from typing multiple characters, which we'd otherwise have to handle in JavaScript.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pitfall">
+        <h4>Building in Memory First</h4>
+        <p>Notice that we build the entire grid (<code>grid.appendChild(cell)</code> in the loop), then add it to the page once at the end (<code>container.appendChild(grid)</code>).</p>
+        <p><strong>Why not add each cell directly to the container?</strong></p>
+        <p>Each DOM modification triggers the browser to recalculate layout. Adding 25 cells one by one = 25 layout calculations. Building in memory first and adding once = 1 layout calculation. This is called <strong>DOM batching</strong> and it's critical for performance.</p>
+      </div>
+
+      <div class="challenge">
+        <h4>Predict the Output</h4>
+        <p>What HTML structure does this code create for a 2x2 grid with one black cell at [0,1]?</p>
+        <div class="code-block">
+          <div class="code-label">JavaScript</div>
+          <pre><code>const puzzle = {
+  size: 2,
+  grid: [
+    ['A', null],
+    ['B', 'C']
+  ]
+};</code></pre>
+        </div>
+        <p>Trace through the nested loops and predict what elements are created.</p>
+
+        <div class="solution-toggle" onclick="this.classList.toggle('open'); event.stopPropagation();">
+          <div class="solution-header">
+            <h4><span class="icon">💡</span> Answer</h4>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="solution-content">
+            <div class="code-block">
+              <div class="code-label">HTML (generated)</div>
+              <pre><code>&lt;div class="crossword-grid"&gt;
+  &lt;div class="cell white" data-row="0" data-col="0"&gt;
+    &lt;span class="cell-number"&gt;1&lt;/span&gt;
+    &lt;input type="text" maxlength="1" data-row="0" data-col="0"&gt;
+  &lt;/div&gt;
+  &lt;div class="cell black" data-row="0" data-col="1"&gt;&lt;/div&gt;
+  &lt;div class="cell white" data-row="1" data-col="0"&gt;
+    &lt;input type="text" maxlength="1" data-row="1" data-col="0"&gt;
+  &lt;/div&gt;
+  &lt;div class="cell white" data-row="1" data-col="1"&gt;
+    &lt;span class="cell-number"&gt;2&lt;/span&gt;
+    &lt;input type="text" maxlength="1" data-row="1" data-col="1"&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+            </div>
+            <p>The loop processes: [0,0] → [0,1] → [1,0] → [1,1]. Cell [0,0] gets number 1 (starts ACROSS), cell [1,1] gets number 2 (starts ACROSS), black cell has no input.</p>
+          </div>
+        </div>
+      </div>
+
+      <h3>Helper Function: Clue Number Map</h3>
+
+      <p>The <code>getClueNumberMap</code> function creates a lookup table so we can quickly check if any cell should display a clue number:</p>
+
+      <div class="engineer-tip">
+        <h4>Why Use a Map Instead of Searching Every Time?</h4>
+        <p>We could check "does this cell start a word?" inside the render loop. But that's O(n) work for each of the n cells = O(n²) total.</p>
+        <p>By building a lookup map first, each lookup is O(1). Total: O(n) to build + O(1) × n lookups = O(n).</p>
+        <p><strong>Principle:</strong> When you need to answer the same question multiple times, compute the answer once and cache it in a data structure.</p>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Solution: Clue Number Mapping</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>function getClueNumberMap(puzzle) {
+  const map = {};  // Empty object to store our mappings
+  let currentNumber = 1;
+
+  for (let row = 0; row < puzzle.size; row++) {
+    for (let col = 0; col < puzzle.size; col++) {
+      // Skip black cells
+      if (puzzle.grid[row][col] === null) continue;
+
+      // Check if this cell starts an across word
+      const startsAcross =
+        (col === 0 || puzzle.grid[row][col - 1] === null) &&
+        (col + 1 < puzzle.size && puzzle.grid[row][col + 1] !== null);
+
+      // Check if this cell starts a down word
+      const startsDown =
+        (row === 0 || puzzle.grid[row - 1]?.[col] === null) &&
+        (row + 1 < puzzle.size && puzzle.grid[row + 1]?.[col] !== null);
+
+      // If it starts either, record the number
+      if (startsAcross || startsDown) {
+        map[`${row}-${col}`] = currentNumber;
+        currentNumber++;
+      }
+    }
+  }
+
+  return map;
+}
+
+// Example result:
+// {
+//   "0-0": 1,
+//   "0-2": 2,
+//   "2-0": 3,
+//   ...
+// }</code></pre>
+          </div>
+
+          <div class="code-explanation">
+            <h4>How This Works</h4>
+            <div class="code-line">
+              <code>const map = {}</code>
+              <span class="explanation">We create an empty object to store key-value pairs. The key will be a position like "0-0", and the value will be the clue number.</span>
+            </div>
+            <div class="code-line">
+              <code>map[`${row}-${col}`] = currentNumber</code>
+              <span class="explanation">We use the position as a key to store the clue number. This creates a fast O(1) lookup - given any row/col, we can instantly check if it has a number.</span>
+            </div>
+            <div class="code-line">
+              <code>puzzle.grid[row - 1]?.[col]</code>
+              <span class="explanation">The <code>?.</code> is optional chaining. If <code>puzzle.grid[row - 1]</code> is undefined (when row is 0), it returns undefined instead of throwing an error.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="debug-exercise">
+        <h4>Find the Bug</h4>
+        <p>This code has a subtle bug. Can you spot it?</p>
+        <div class="code-block">
+          <div class="code-label">JavaScript</div>
+          <pre><code>function renderGrid(puzzle, containerId) {
+  const container = document.getElementById(containerId);
+
+  for (let row = 0; row < puzzle.size; row++) {
+    for (let col = 0; col < puzzle.size; col++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+
+      if (puzzle.grid[row][col] === null) {
+        cell.classList.add('black');
+      } else {
+        cell.classList.add('white');
+        const input = document.createElement('input');
+        cell.appendChild(input);
+      }
+
+      container.appendChild(cell);  // Adding directly to container
+    }
+  }
+}</code></pre>
+        </div>
+
+        <div class="solution-toggle" onclick="this.classList.toggle('open'); event.stopPropagation();">
+          <div class="solution-header">
+            <h4><span class="icon">💡</span> Answer</h4>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="solution-content">
+            <p><strong>Bug 1: No grid wrapper.</strong> Cells are added directly to the container, so CSS Grid won't work properly. We need a <code>.crossword-grid</code> wrapper element.</p>
+            <p><strong>Bug 2: No data attributes.</strong> Without <code>data-row</code> and <code>data-col</code>, we won't be able to identify which cell is which when handling events later.</p>
+            <p><strong>Bug 3: Performance issue.</strong> Each <code>container.appendChild()</code> triggers a DOM reflow. With 25 cells, that's 25 reflows instead of 1.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="live-demo">
+        <h4>Live Demo: Generated Grid</h4>
+        <div id="demo-grid-1"></div>
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 1rem;">This grid is generated from puzzle data - try typing in the cells!</p>
+      </div>
+
+      <h2>Understanding Data Attributes</h2>
+
+      <div class="mental-model">
+        <h4>Data Attributes = Hidden Notes</h4>
+        <p>Data attributes (<code>data-*</code>) are like sticky notes attached to HTML elements. They're invisible to users but accessible to JavaScript.</p>
+        <div class="memory-diagram">
+          <pre>
+<span class="comment">// In the DOM:</span>
+&lt;input data-row="2" data-col="3"&gt;
+
+<span class="comment">// In JavaScript, accessed via:</span>
+input.dataset.row  <span class="arrow">→</span>  "2"   <span class="comment">(string!)</span>
+input.dataset.col  <span class="arrow">→</span>  "3"   <span class="comment">(string!)</span>
+
+<span class="comment">// Convert to number if needed:</span>
+parseInt(input.dataset.row)  <span class="arrow">→</span>  2   <span class="comment">(number)</span>
+          </pre>
+        </div>
+      </div>
+
+      <div class="pitfall">
+        <h4>Data Attributes Are Always Strings</h4>
+        <p><code>dataset</code> values are always strings, even if you set them with numbers:</p>
+        <div class="code-block">
+          <div class="code-label">JavaScript</div>
+          <pre><code>cell.dataset.row = 2;        // Sets it as "2" (string)
+cell.dataset.row === 2       // false! "2" !== 2
+cell.dataset.row === "2"     // true
+parseInt(cell.dataset.row)   // 2 (number)</code></pre>
+        </div>
+        <p>Always use <code>parseInt()</code> or <code>Number()</code> when you need numeric values.</p>
+      </div>
+
+      <h2>Making It Responsive</h2>
+
+      <p>A good crossword should work on any screen size. CSS custom properties (variables) make this easy:</p>
+
+      <div class="mental-model">
+        <h4>CSS Variables = Single Source of Truth</h4>
+        <p>Instead of writing <code>50px</code> in multiple places, define it once as a variable. Change the variable, and everything updates automatically.</p>
+        <div class="memory-diagram">
+          <pre>
+<span class="comment">// Without variables (tedious to update):</span>
+.grid { grid-template-columns: repeat(5, 50px); }
+.cell { width: 50px; height: 50px; }
+<span class="comment">// Must change in 3 places to resize!</span>
+
+<span class="comment">// With variables (single source of truth):</span>
+.grid { --cell-size: 50px; }
+.grid { grid-template-columns: repeat(5, var(--cell-size)); }
+.cell { width: var(--cell-size); height: var(--cell-size); }
+<span class="comment">// Change in 1 place = updates everywhere!</span>
+          </pre>
+        </div>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Solution: Responsive Grid Styles</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <div class="code-block">
+            <div class="code-label">CSS</div>
+            <pre><code>/* Define cell size as a variable */
+.crossword-grid {
+  --cell-size: 50px;
+  display: inline-grid;
+  grid-template-columns: repeat(5, var(--cell-size));
+  gap: 2px;
+  background: #333;
+  padding: 2px;
+}
+
+.cell {
+  width: var(--cell-size);
+  height: var(--cell-size);
+}
+
+/* Smaller cells on mobile */
+@media (max-width: 400px) {
+  .crossword-grid {
+    --cell-size: 38px;
+  }
+
+  .cell input {
+    font-size: 1.1rem;
+  }
+
+  .cell-number {
+    font-size: 8px;
+  }
+}</code></pre>
+          </div>
+
+          <div class="code-explanation">
+            <h4>Understanding CSS Variables</h4>
+            <div class="code-line">
+              <code>--cell-size: 50px</code>
+              <span class="explanation">CSS variables (custom properties) start with <code>--</code>. We define the cell size once and use it everywhere, making changes simple.</span>
+            </div>
+            <div class="code-line">
+              <code>var(--cell-size)</code>
+              <span class="explanation">The <code>var()</code> function reads a CSS variable's value. Now if we change <code>--cell-size</code>, both the grid columns and cell dimensions update automatically.</span>
+            </div>
+            <div class="code-line">
+              <code>@media (max-width: 400px)</code>
+              <span class="explanation">Media queries apply styles only when certain conditions are met. This block only applies on screens 400px wide or less (small phones).</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="engineer-tip">
+        <h4>Mobile-First vs Desktop-First</h4>
+        <p>Our code is "desktop-first" - we define desktop styles, then override for mobile with <code>max-width</code>.</p>
+        <p>An alternative is "mobile-first" - define mobile styles as the default, then override for desktop with <code>min-width</code>.</p>
+        <p><strong>Both approaches are valid.</strong> For a crossword (primarily a desktop experience), desktop-first makes sense. For a news site (primarily mobile), mobile-first is often better.</p>
+      </div>
+
+      <h2>Putting It All Together</h2>
+
+      <div class="exercise-box">
+        <h4>Exercise: Customize the Grid</h4>
+        <p>Use the sandbox to experiment with the grid styles:</p>
+        <ol>
+          <li>Change the cell size from 48px to something else</li>
+          <li>Modify the gap between cells</li>
+          <li>Try different focus colors</li>
+          <li>Add rounded corners to the grid container</li>
+        </ol>
+      </div>
+
+      <div class="sandbox">
+        <div class="sandbox-header">
+          <span class="sandbox-title">Interactive Sandbox: Style the Grid</span>
+        </div>
+        <div class="sandbox-editor">
+          <textarea id="sandbox-code" spellcheck="false">// Modify these values and click "Apply Styles"
+// The demo grid above will update!
+
+const styles = {
+  cellSize: '48px',      // Try: '40px', '60px'
+  gap: '2px',            // Try: '1px', '4px'
+  borderRadius: '4px',   // Try: '0px', '10px'
+  focusColor: '#e3f2fd', // Try: '#fff3cd', '#c8e6c9'
+  gridBackground: '#333' // Try: '#1a1a2e', '#2c3e50'
+};
+
+console.log('Current styles:');
+console.log('  Cell size:', styles.cellSize);
+console.log('  Gap:', styles.gap);
+console.log('  Border radius:', styles.borderRadius);
+console.log('  Focus color:', styles.focusColor);</textarea>
+        </div>
+        <div class="sandbox-controls">
+          <button class="btn btn-primary" onclick="applyStyles()">Apply Styles</button>
+          <button class="btn btn-outline" onclick="resetSandbox()">Reset</button>
+        </div>
+        <div id="sandbox-output" style="background: #0d1117; color: #58a6ff; padding: 1rem; font-family: monospace; min-height: 80px; white-space: pre-wrap;"></div>
+      </div>
+
+      <div class="challenge">
+        <h4>Extension Challenge: Add Hover Effects</h4>
+        <p>Modify the sandbox to add a subtle hover effect on cells. Think about:</p>
+        <ul>
+          <li>What CSS property would you change on hover?</li>
+          <li>Should black cells have a hover effect?</li>
+          <li>How does hover interact with focus?</li>
+        </ul>
+        <p><em>Hint: You might need to add a <code>hoverColor</code> property and create a dynamic style rule.</em></p>
+      </div>
+
+      <h2>Key Takeaways</h2>
+
+      <div class="tip-box">
+        <h4>What You Learned</h4>
+        <ul>
+          <li><strong>CSS Grid</strong> with <code>repeat()</code> is perfect for crossword layouts</li>
+          <li>The <strong>gap + background trick</strong> creates clean cell borders without actual borders</li>
+          <li><strong>DOM manipulation</strong> lets us generate cells dynamically from data</li>
+          <li><strong>Data attributes</strong> (<code>data-row</code>, <code>data-col</code>) store position info on elements</li>
+          <li><strong>CSS custom properties</strong> make responsive sizing simple</li>
+          <li>Always store <strong>references to inputs</strong> for later access (validation, navigation)</li>
+        </ul>
+      </div>
+
+      <div class="mental-model">
+        <h4>The Big Picture</h4>
+        <p>You've now completed the <strong>render phase</strong> of a data-driven UI. This pattern (data → DOM) is the foundation of every modern web framework:</p>
+        <ul>
+          <li><strong>React:</strong> JSX templates render data to virtual DOM</li>
+          <li><strong>Vue:</strong> Templates bind to reactive data</li>
+          <li><strong>Vanilla JS:</strong> Manual DOM manipulation (what we're doing)</li>
+        </ul>
+        <p>Understanding this pattern in vanilla JS will help you understand (and debug!) any framework.</p>
+      </div>
+
+      <div class="checkpoint">
+        <h3>Checkpoint Complete!</h3>
+        <p>You can now render a crossword grid from data. Next, we'll add the clue panel and connect it to the grid!</p>
+        <button class="btn btn-success" onclick="completeLesson(2)">Mark Lesson Complete</button>
+      </div>
+    </div>
+
+    <div class="lesson-navigation">
+      <a href="lesson1.html" class="btn btn-outline">&larr; Previous: Data Model</a>
+      <a href="lesson3.html" class="btn btn-primary">Next: Clue System &rarr;</a>
+    </div>
+  </div>
+
+  <script>
+    // Demo puzzle
+    const demoPuzzle = {
+      size: 5,
+      grid: [
+        ['C', 'O', 'D', 'E', null],
+        ['R', null, 'A', null, 'H'],
+        ['A', 'P', 'P', 'S', 'T'],
+        ['F', null, 'T', null, 'M'],
+        ['T', 'E', 'A', 'M', 'L']
+      ]
+    };
+
+    function getClueNumberMap(puzzle) {
+      const map = {};
+      let num = 1;
+
+      for (let row = 0; row < puzzle.size; row++) {
+        for (let col = 0; col < puzzle.size; col++) {
+          if (puzzle.grid[row][col] === null) continue;
+
+          const startsAcross = (col === 0 || puzzle.grid[row][col - 1] === null) &&
+                               (col + 1 < puzzle.size && puzzle.grid[row][col + 1] !== null);
+
+          const startsDown = (row === 0 || puzzle.grid[row - 1]?.[col] === null) &&
+                             (row + 1 < puzzle.size && puzzle.grid[row + 1]?.[col] !== null);
+
+          if (startsAcross || startsDown) {
+            map[`${row}-${col}`] = num;
+            num++;
+          }
+        }
+      }
+
+      return map;
+    }
+
+    function renderDemoGrid() {
+      const container = document.getElementById('demo-grid-1');
+      const grid = document.createElement('div');
+      grid.className = 'demo-grid size-5';
+      grid.id = 'interactive-demo';
+
+      const clueNumbers = getClueNumberMap(demoPuzzle);
+
+      for (let row = 0; row < demoPuzzle.size; row++) {
+        for (let col = 0; col < demoPuzzle.size; col++) {
+          const cellValue = demoPuzzle.grid[row][col];
+          const cell = document.createElement('div');
+          cell.className = 'demo-cell';
+
+          if (cellValue === null) {
+            cell.classList.add('black');
+          } else {
+            cell.classList.add('white');
+
+            const clueNum = clueNumbers[`${row}-${col}`];
+            if (clueNum) {
+              const numSpan = document.createElement('span');
+              numSpan.className = 'cell-num';
+              numSpan.textContent = clueNum;
+              cell.appendChild(numSpan);
+            }
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.maxLength = 1;
+            cell.appendChild(input);
+          }
+
+          grid.appendChild(cell);
+        }
+      }
+
+      container.innerHTML = '';
+      container.appendChild(grid);
+    }
+
+    // Sandbox functions
+    const defaultCode = document.getElementById('sandbox-code').value;
+
+    function applyStyles() {
+      const code = document.getElementById('sandbox-code').value;
+      const output = document.getElementById('sandbox-output');
+
+      try {
+        let styles = {};
+        eval(code);
+
+        const grid = document.getElementById('interactive-demo');
+        if (styles.cellSize) {
+          grid.querySelectorAll('.demo-cell').forEach(cell => {
+            cell.style.width = styles.cellSize;
+            cell.style.height = styles.cellSize;
+          });
+        }
+        if (styles.gap) grid.style.gap = styles.gap;
+        if (styles.borderRadius) grid.style.borderRadius = styles.borderRadius;
+        if (styles.gridBackground) grid.style.background = styles.gridBackground;
+        if (styles.focusColor) {
+          // Update focus color via CSS variable or inline style injection
+          const styleEl = document.getElementById('dynamic-focus-style') || document.createElement('style');
+          styleEl.id = 'dynamic-focus-style';
+          styleEl.textContent = `.demo-cell input:focus { background: ${styles.focusColor} !important; }`;
+          document.head.appendChild(styleEl);
+        }
+
+        output.innerHTML = '<span style="color: #7ee787;">Styles applied! Check the demo grid above.</span>';
+      } catch (error) {
+        output.innerHTML = `<span style="color: #f85149;">Error: ${error.message}</span>`;
+      }
+    }
+
+    function resetSandbox() {
+      document.getElementById('sandbox-code').value = defaultCode;
+      document.getElementById('sandbox-output').innerHTML = '';
+      renderDemoGrid();
+    }
+
+    // Progress tracking
+    function completeLesson(lessonNum) {
+      const completed = JSON.parse(localStorage.getItem('crossword-tutorial-progress') || '[]');
+      if (!completed.includes(lessonNum)) {
+        completed.push(lessonNum);
+        localStorage.setItem('crossword-tutorial-progress', JSON.stringify(completed));
+      }
+      event.target.textContent = 'Completed!';
+      event.target.disabled = true;
+    }
+
+    // Initialize
+    renderDemoGrid();
+
+    const completed = JSON.parse(localStorage.getItem('crossword-tutorial-progress') || '[]');
+    if (completed.includes(2)) {
+      const btn = document.querySelector('.checkpoint .btn-success');
+      if (btn) {
+        btn.textContent = 'Completed!';
+        btn.disabled = true;
+      }
+    }
+  </script>
+</body>
+</html>

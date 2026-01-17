@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 3: Clue System & Navigation | Crossword Tutorial</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .demo-container {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+    @media (max-width: 700px) {
+      .demo-container { grid-template-columns: 1fr; }
+    }
+    .demo-grid {
+      display: inline-grid;
+      gap: 2px;
+      background: #333;
+      padding: 3px;
+      border-radius: 4px;
+      grid-template-columns: repeat(5, 44px);
+    }
+    .demo-cell {
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+    .demo-cell.white { background: white; color: #333; }
+    .demo-cell.black { background: #333; }
+    .demo-cell.highlighted { background: #fff3cd; }
+    .demo-cell.active { background: #bbdefb !important; }
+    .demo-cell input {
+      width: 100%;
+      height: 100%;
+      border: none;
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      background: transparent;
+    }
+    .demo-cell input:focus { outline: none; }
+    .demo-cell .cell-num {
+      position: absolute;
+      top: 2px;
+      left: 3px;
+      font-size: 0.6rem;
+      color: #666;
+    }
+    .demo-clues {
+      background: var(--bg-card);
+      border-radius: 8px;
+      padding: 1rem;
+      max-height: 350px;
+      overflow-y: auto;
+    }
+    .demo-clues h4 {
+      color: var(--primary);
+      margin-bottom: 0.75rem;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .clue-item {
+      padding: 0.5rem;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-bottom: 0.25rem;
+      font-size: 0.9rem;
+      transition: background 0.2s;
+    }
+    .clue-item:hover { background: rgba(74, 144, 217, 0.2); }
+    .clue-item.selected { background: rgba(74, 144, 217, 0.3); border-left: 3px solid var(--primary); }
+    .clue-number { font-weight: bold; color: var(--primary); margin-right: 0.5rem; }
+    .live-demo {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 2rem;
+      margin: 1.5rem 0;
+    }
+    .live-demo h4 {
+      margin-bottom: 1rem;
+      color: var(--primary);
+      text-align: center;
+    }
+
+    /* Enhanced teaching component styles */
+    .mental-model {
+      background: linear-gradient(135deg, rgba(46, 204, 113, 0.15), rgba(39, 174, 96, 0.1));
+      border: 2px solid #27ae60;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .mental-model h4 {
+      color: #27ae60;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .mental-model h4::before {
+      content: "🧠";
+    }
+    .pitfall {
+      background: linear-gradient(135deg, rgba(231, 76, 60, 0.15), rgba(192, 57, 43, 0.1));
+      border: 2px solid #e74c3c;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .pitfall h4 {
+      color: #e74c3c;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .pitfall h4::before {
+      content: "⚠️";
+    }
+    .engineer-tip {
+      background: linear-gradient(135deg, rgba(155, 89, 182, 0.15), rgba(142, 68, 173, 0.1));
+      border: 2px solid #9b59b6;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .engineer-tip h4 {
+      color: #9b59b6;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .engineer-tip h4::before {
+      content: "💡";
+    }
+    .challenge {
+      background: linear-gradient(135deg, rgba(241, 196, 15, 0.15), rgba(243, 156, 18, 0.1));
+      border: 2px solid #f1c40f;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .challenge h4 {
+      color: #f1c40f;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .challenge h4::before {
+      content: "🎯";
+    }
+    .debug-exercise {
+      background: linear-gradient(135deg, rgba(52, 152, 219, 0.15), rgba(41, 128, 185, 0.1));
+      border: 2px solid #3498db;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .debug-exercise h4 {
+      color: #3498db;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .debug-exercise h4::before {
+      content: "🔍";
+    }
+    .analogy {
+      border-left: 4px solid #3498db;
+      padding: 1rem 1.5rem;
+      margin: 1.5rem 0;
+      background: rgba(52, 152, 219, 0.1);
+      font-style: italic;
+    }
+    .analogy strong {
+      color: #3498db;
+    }
+    .memory-diagram {
+      background: #1a1a2e;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.85rem;
+      overflow-x: auto;
+    }
+    .memory-diagram pre {
+      margin: 0;
+      color: #a8dadc;
+    }
+    .memory-diagram .comment {
+      color: #6c757d;
+    }
+    .memory-diagram .highlight {
+      color: #f1c40f;
+    }
+    .memory-diagram .arrow {
+      color: #e74c3c;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="lesson-nav">
+      <a href="../index.html" class="back-link">&larr; Back to Lessons</a>
+      <span>Lesson 3 of 5</span>
+    </nav>
+
+    <header>
+      <h1>Clue System & Navigation</h1>
+      <p>Connect clues to the grid with interactive highlighting</p>
+    </header>
+
+    <div class="lesson-content">
+      <h2>The Clue-Grid Relationship</h2>
+
+      <p>A crossword isn't just a grid - it's the seamless connection between clues and cells. When you click a clue, the corresponding cells light up. When you click a cell, its clue becomes highlighted. This bidirectional relationship is what makes crosswords feel intuitive.</p>
+
+      <div class="mental-model">
+        <h4>Two-Way Street Architecture</h4>
+        <p>Think of the clue-grid relationship as a <strong>two-way street</strong>. Data needs to flow in both directions:</p>
+        <div class="memory-diagram">
+          <pre>
+         CLUE (click)                         CELL (click/focus)
+              │                                      │
+              ▼                                      ▼
+    ┌──────────────────┐                  ┌──────────────────┐
+    │ "Which cells     │                  │ "Which clue(s)   │
+    │  belong to this  │                  │  contain this    │
+    │  word?"          │                  │  cell?"          │
+    └────────┬─────────┘                  └────────┬─────────┘
+             │                                     │
+             ▼                                     ▼
+    <span class="highlight">CALCULATED from clue data</span>           <span class="highlight">LOOKED UP in cellClueMap</span>
+    (row, col, direction, length)        (pre-computed for O(1) lookup)
+          </pre>
+        </div>
+        <p>The first direction is easy (we have the data). The second requires building a lookup structure.</p>
+      </div>
+
+      <div class="concept-box">
+        <h4>What We Need to Build</h4>
+        <ol>
+          <li><strong>Clue Panel:</strong> Display "Across" and "Down" clues in organized lists</li>
+          <li><strong>Clue → Grid:</strong> Clicking a clue highlights the word's cells and focuses the first cell</li>
+          <li><strong>Grid → Clue:</strong> Clicking a cell highlights its associated clue(s)</li>
+          <li><strong>Direction Toggle:</strong> When a cell belongs to both directions, clicking it again switches</li>
+        </ol>
+      </div>
+
+      <div class="analogy">
+        <strong>Analogy:</strong> Think of this like a phone book (remember those?). A normal phone book lets you look up a number by name - that's like going from clue to cells. But what if you have a number and want to find the name? You'd need a <em>reverse phone book</em> - that's what our cellClueMap provides for cells.
+      </div>
+
+      <h2>Rendering the Clue Panel</h2>
+
+      <p>First, we need HTML structure for displaying clues. The panel has two sections: Across and Down.</p>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Solution: Clue Panel HTML Structure</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <div class="code-block">
+            <div class="code-label">HTML</div>
+            <pre><code>&lt;div class="game-layout"&gt;
+  &lt;div id="grid-container"&gt;&lt;/div&gt;
+
+  &lt;div class="clue-panel"&gt;
+    &lt;div class="clue-section"&gt;
+      &lt;h3&gt;Across&lt;/h3&gt;
+      &lt;ul class="clue-list" id="across-clues"&gt;&lt;/ul&gt;
+    &lt;/div&gt;
+    &lt;div class="clue-section"&gt;
+      &lt;h3&gt;Down&lt;/h3&gt;
+      &lt;ul class="clue-list" id="down-clues"&gt;&lt;/ul&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+
+          <div class="code-explanation">
+            <h4>Structure Breakdown</h4>
+            <div class="code-line">
+              <code>class="game-layout"</code>
+              <span class="explanation">A wrapper that will use CSS Grid or Flexbox to place the crossword grid and clue panel side by side.</span>
+            </div>
+            <div class="code-line">
+              <code>id="across-clues"</code>
+              <span class="explanation">Empty containers where JavaScript will inject the clue list items. We use IDs for easy access with <code>getElementById</code>.</span>
+            </div>
+            <div class="code-line">
+              <code>&lt;ul class="clue-list"&gt;</code>
+              <span class="explanation">Semantic HTML - clues are a list of items. We'll populate this with <code>&lt;li&gt;</code> elements dynamically.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="engineer-tip">
+        <h4>Why Empty Containers?</h4>
+        <p>We could write all clues directly in HTML, but then we'd need to update HTML every time we change puzzles. By using empty containers that JavaScript populates, the <strong>same HTML works for any puzzle</strong>. This is called "templating" - a key principle for building reusable UIs.</p>
+      </div>
+
+      <div class="think-first">
+        <h4>Think About It First</h4>
+        <p>For each clue, what data do we need to store on the HTML element so we can highlight the correct cells when clicked? Remember: we need the starting position, direction, and word length.</p>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Solution: Rendering Clues with JavaScript</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>function renderClues(puzzle) {
+  const acrossList = document.getElementById('across-clues');
+  const downList = document.getElementById('down-clues');
+
+  // Clear any existing clues
+  acrossList.innerHTML = '';
+  downList.innerHTML = '';
+
+  // Render across clues
+  puzzle.clues.across.forEach(clue => {
+    const li = createClueElement(clue, 'across');
+    acrossList.appendChild(li);
+  });
+
+  // Render down clues
+  puzzle.clues.down.forEach(clue => {
+    const li = createClueElement(clue, 'down');
+    downList.appendChild(li);
+  });
+}
+
+function createClueElement(clue, direction) {
+  const li = document.createElement('li');
+  li.className = 'clue-item';
+
+  // Store all the data we need for navigation
+  li.dataset.number = clue.number;
+  li.dataset.direction = direction;
+  li.dataset.row = clue.row;
+  li.dataset.col = clue.col;
+  li.dataset.length = clue.answer.length;
+
+  // Build the visible content
+  li.innerHTML = `
+    &lt;span class="clue-number"&gt;${clue.number}.&lt;/span&gt;
+    &lt;span class="clue-text"&gt;${clue.clue}&lt;/span&gt;
+  `;
+
+  return li;
+}</code></pre>
+          </div>
+
+          <div class="code-explanation">
+            <h4>How This Works</h4>
+            <div class="code-line">
+              <code>puzzle.clues.across.forEach(...)</code>
+              <span class="explanation">We iterate over each clue in the array and create an element for it. <code>forEach</code> is cleaner than a for loop when we don't need the index.</span>
+            </div>
+            <div class="code-line">
+              <code>li.dataset.row = clue.row</code>
+              <span class="explanation">Data attributes store the clue's starting position. When this clue is clicked, we'll read these values to know which cells to highlight.</span>
+            </div>
+            <div class="code-line">
+              <code>li.dataset.length = clue.answer.length</code>
+              <span class="explanation">We store the word length so we know how many cells to highlight (from start position, going in the direction).</span>
+            </div>
+            <div class="code-line">
+              <code>Template literal with ${}</code>
+              <span class="explanation">Template literals (backtick strings) let us embed variables directly into HTML. Cleaner than string concatenation.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mental-model">
+        <h4>Data Attributes as "Hidden Metadata"</h4>
+        <p>Data attributes are like invisible sticky notes attached to HTML elements. The user sees the clue text, but JavaScript can read the hidden metadata:</p>
+        <div class="memory-diagram">
+          <pre>
+<span class="comment">// What the user sees:</span>
+┌─────────────────────────────────┐
+│ <span class="highlight">1.</span> Web markup language         │
+└─────────────────────────────────┘
+
+<span class="comment">// What the DOM stores:</span>
+&lt;li class="clue-item"
+    data-number="1"
+    data-direction="across"
+    data-row="0"
+    data-col="0"
+    data-length="4"&gt;
+  <span class="highlight">1.</span> Web markup language
+&lt;/li&gt;
+
+<span class="comment">// What JavaScript can access:</span>
+element.dataset.row      <span class="arrow">→</span> "0"
+element.dataset.length   <span class="arrow">→</span> "4"
+          </pre>
+        </div>
+      </div>
+
+      <h2>Clicking a Clue → Highlighting Cells</h2>
+
+      <p>When a user clicks a clue, we need to:</p>
+      <ol>
+        <li>Clear any previous highlighting</li>
+        <li>Mark this clue as selected (visual feedback)</li>
+        <li>Highlight all cells that belong to this word</li>
+        <li>Focus the first cell so the user can start typing</li>
+      </ol>
+
+      <div class="engineer-tip">
+        <h4>Clear Before Set: A Universal Pattern</h4>
+        <p>Notice step 1: "Clear any previous highlighting." This is a common pattern in UI programming:</p>
+        <div class="code-block">
+          <div class="code-label">Pattern</div>
+          <pre><code>// Wrong: Try to remember what was selected and just toggle that
+// (complicated, error-prone, hard to debug)
+
+// Right: Clear EVERYTHING, then set the new state
+clearAllHighlights();
+setNewHighlights();</code></pre>
+        </div>
+        <p>This is called the "scorched earth" approach. It's simpler and more reliable.</p>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Solution: Clue Click Handler</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>function setupClueClickHandlers(game) {
+  document.querySelectorAll('.clue-item').forEach(clueEl => {
+    clueEl.addEventListener('click', () => {
+      // Read the stored data
+      const row = parseInt(clueEl.dataset.row);
+      const col = parseInt(clueEl.dataset.col);
+      const direction = clueEl.dataset.direction;
+      const length = parseInt(clueEl.dataset.length);
+
+      // Update game state
+      game.currentDirection = direction;
+      game.currentClue = {
+        number: parseInt(clueEl.dataset.number),
+        row, col, length
+      };
+
+      // Visual updates
+      clearAllHighlights();
+      markClueAsSelected(clueEl);
+      highlightWordCells(row, col, direction, length, game);
+
+      // Focus the first cell of the word
+      const firstCell = game.getCell(row, col);
+      if (firstCell) firstCell.focus();
+    });
+  });
+}
+
+function clearAllHighlights() {
+  // Remove highlight from all cells
+  document.querySelectorAll('.cell').forEach(cell => {
+    cell.classList.remove('highlighted', 'active');
+  });
+
+  // Remove selection from all clues
+  document.querySelectorAll('.clue-item').forEach(clue => {
+    clue.classList.remove('selected');
+  });
+}
+
+function markClueAsSelected(clueElement) {
+  clueElement.classList.add('selected');
+
+  // Scroll the clue into view if it's not visible
+  clueElement.scrollIntoView({
+    behavior: 'smooth',
+    block: 'nearest'
+  });
+}
+
+function highlightWordCells(startRow, startCol, direction, length, game) {
+  for (let i = 0; i < length; i++) {
+    // Calculate position based on direction
+    const row = direction === 'across' ? startRow : startRow + i;
+    const col = direction === 'across' ? startCol + i : startCol;
+
+    // Get the input element at this position
+    const input = game.getCell(row, col);
+    if (input) {
+      // Highlight the parent cell (the div containing the input)
+      input.parentElement.classList.add('highlighted');
+    }
+  }
+}</code></pre>
+          </div>
+
+          <div class="code-explanation">
+            <h4>Understanding the Flow</h4>
+            <div class="code-line">
+              <code>document.querySelectorAll('.clue-item')</code>
+              <span class="explanation">Selects ALL elements with the class 'clue-item'. We then attach a click handler to each one.</span>
+            </div>
+            <div class="code-line">
+              <code>parseInt(clueEl.dataset.row)</code>
+              <span class="explanation">Data attributes are always strings. We need to convert to numbers for calculations. <code>parseInt</code> parses the integer value.</span>
+            </div>
+            <div class="code-line">
+              <code>direction === 'across' ? startRow : startRow + i</code>
+              <span class="explanation">A ternary expression. For across words, the row stays constant. For down words, the row increases by i for each letter.</span>
+            </div>
+            <div class="code-line">
+              <code>scrollIntoView({ block: 'nearest' })</code>
+              <span class="explanation">If the clue is off-screen in a scrollable container, this smoothly scrolls it into view. 'nearest' prevents unnecessary scrolling if it's already visible.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="challenge">
+        <h4>Trace the Calculation</h4>
+        <p>Given this clue: <code>{ number: 2, row: 0, col: 2, answer: "MAGIC", direction: "down" }</code></p>
+        <p>What cells will be highlighted? Trace through the loop in <code>highlightWordCells</code>.</p>
+
+        <div class="solution-toggle" onclick="this.classList.toggle('open'); event.stopPropagation();">
+          <div class="solution-header">
+            <h4><span class="icon">💡</span> Answer</h4>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="solution-content">
+            <div class="memory-diagram">
+              <pre>
+<span class="comment">// direction = "down", startRow = 0, startCol = 2, length = 5</span>
+
+<span class="highlight">i = 0:</span> row = 0 + 0 = 0, col = 2  → cell (0, 2) = 'M'
+<span class="highlight">i = 1:</span> row = 0 + 1 = 1, col = 2  → cell (1, 2) = 'A'
+<span class="highlight">i = 2:</span> row = 0 + 2 = 2, col = 2  → cell (2, 2) = 'G'
+<span class="highlight">i = 3:</span> row = 0 + 3 = 3, col = 2  → cell (3, 2) = 'I'
+<span class="highlight">i = 4:</span> row = 0 + 4 = 4, col = 2  → cell (4, 2) = 'C'
+
+<span class="comment">// For "down": row increases, col stays constant</span>
+<span class="comment">// For "across": col increases, row stays constant</span>
+              </pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="live-demo">
+        <h4>Live Demo: Click a Clue to Highlight</h4>
+        <p style="text-align: center; color: var(--text-muted); margin-bottom: 1rem; font-size: 0.9rem;">
+          Click any clue to see the cells highlight. The first cell will be focused.
+        </p>
+        <div class="demo-container">
+          <div id="demo-grid"></div>
+          <div class="demo-clues">
+            <h4>Across</h4>
+            <div id="demo-across"></div>
+            <h4 style="margin-top: 1rem;">Down</h4>
+            <div id="demo-down"></div>
+          </div>
+        </div>
+      </div>
+
+      <h2>Building the Cell-to-Clue Map</h2>
+
+      <p>For bidirectional navigation (cell → clue), we need to know which clue(s) each cell belongs to. A cell can belong to both an Across and a Down clue!</p>
+
+      <div class="mental-model">
+        <h4>Intersection Cells: The Heart of Crosswords</h4>
+        <p>What makes crosswords interesting is <strong>intersection cells</strong> - cells that belong to TWO words (one across, one down). These create the constraints that make puzzles fun to solve.</p>
+        <div class="memory-diagram">
+          <pre>
+         ACROSS word: "MAGIC"
+              │
+    ┌───┬───┬───┬───┬───┐
+    │   │   │ M │   │   │
+    ├───┼───┼───┼───┼───┤
+    │   │   │ A │   │   │
+    ├───┼───┼───┼───┼───┤
+    │ L │ O │<span class="highlight"> G </span>│ I │ C │ ← DOWN word: "LOGIC"
+    ├───┼───┼───┼───┼───┤
+    │   │   │ I │   │   │
+    ├───┼───┼───┼───┼───┤
+    │   │   │ C │   │   │
+    └───┴───┴───┴───┴───┘
+
+<span class="highlight">Cell (2,2) = 'G'</span> belongs to BOTH words!
+cellClueMap["2-2"] = {
+  across: { ... "LOGIC" clue ... },
+  down: { ... "MAGIC" clue ... }
+}
+          </pre>
+        </div>
+      </div>
+
+      <div class="concept-box">
+        <h4>Why We Need This Map</h4>
+        <p>When a user clicks or focuses a cell, we need to instantly know:</p>
+        <ul>
+          <li>Does this cell belong to an Across word? If so, which one?</li>
+          <li>Does this cell belong to a Down word? If so, which one?</li>
+        </ul>
+        <p>Without a pre-built map, we'd have to loop through all clues every time - inefficient!</p>
+      </div>
+
+      <div class="engineer-tip">
+        <h4>Pre-computation: Trade Space for Time</h4>
+        <p>Building the cellClueMap uses extra memory (space), but makes lookups instant (O(1) time). This trade-off is almost always worth it:</p>
+        <ul>
+          <li><strong>Build once:</strong> O(n) time at startup (n = total letters in all clues)</li>
+          <li><strong>Lookup many times:</strong> O(1) per cell interaction</li>
+        </ul>
+        <p>Since users interact with cells hundreds of times per puzzle, fast lookups are critical.</p>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Solution: Building the Cell-Clue Map</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>function buildCellClueMap(puzzle) {
+  const map = {};
+  // Key: "row-col" string
+  // Value: { across: clueObject, down: clueObject }
+
+  // Process across clues
+  puzzle.clues.across.forEach(clue => {
+    for (let i = 0; i < clue.answer.length; i++) {
+      const key = `${clue.row}-${clue.col + i}`;
+
+      // Initialize if this cell hasn't been seen
+      if (!map[key]) map[key] = {};
+
+      // Store the across clue for this cell
+      map[key].across = clue;
+    }
+  });
+
+  // Process down clues
+  puzzle.clues.down.forEach(clue => {
+    for (let i = 0; i < clue.answer.length; i++) {
+      const key = `${clue.row + i}-${clue.col}`;
+
+      if (!map[key]) map[key] = {};
+
+      map[key].down = clue;
+    }
+  });
+
+  return map;
+}
+
+// Example result for a cell at position (2, 2):
+// map["2-2"] = {
+//   across: { number: 3, row: 2, col: 0, answer: 'LOGIC', clue: '...' },
+//   down: { number: 2, row: 0, col: 2, answer: 'MAGIC', clue: '...' }
+// }</code></pre>
+          </div>
+
+          <div class="code-explanation">
+            <h4>Map Structure Explained</h4>
+            <div class="code-line">
+              <code>const key = `${clue.row}-${clue.col + i}`</code>
+              <span class="explanation">For across words, the row stays constant while the column increases. We create a unique string key for each cell position.</span>
+            </div>
+            <div class="code-line">
+              <code>if (!map[key]) map[key] = {}</code>
+              <span class="explanation">Initialize an empty object for this cell if it's the first time we're seeing it. This prevents "undefined" errors when we try to add properties.</span>
+            </div>
+            <div class="code-line">
+              <code>map[key].across = clue</code>
+              <span class="explanation">Store the entire clue object, not just the number. This gives us instant access to all clue data (position, answer, text) when needed.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pitfall">
+        <h4>Don't Forget to Initialize</h4>
+        <p>A common bug when building maps:</p>
+        <div class="code-block">
+          <div class="code-label">JavaScript</div>
+          <pre><code>// Bug: Crashes if map[key] doesn't exist yet
+map[key].across = clue;  // TypeError: Cannot set property 'across' of undefined
+
+// Fix: Initialize first
+if (!map[key]) map[key] = {};
+map[key].across = clue;  // Works!</code></pre>
+        </div>
+        <p>Always check if an object exists before adding properties to it.</p>
+      </div>
+
+      <h2>Handling Cell Focus</h2>
+
+      <p>When a cell receives focus (by click or Tab), we need to highlight its word and show the associated clue:</p>
+
+      <div class="mental-model">
+        <h4>State Priority: Current Direction First</h4>
+        <p>When a cell belongs to both directions, which clue do we show? We use this priority:</p>
+        <ol>
+          <li><strong>Current direction:</strong> If the user was just working on an Across word, prefer Across</li>
+          <li><strong>Fallback to available:</strong> If current direction isn't available for this cell, switch</li>
+        </ol>
+        <p>This creates smooth navigation - the highlighting doesn't jump around unexpectedly.</p>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Solution: Cell Focus Handler</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>function setupCellFocusHandlers(game) {
+  document.querySelectorAll('.cell input').forEach(input => {
+    input.addEventListener('focus', () => {
+      const row = parseInt(input.dataset.row);
+      const col = parseInt(input.dataset.col);
+
+      // Update current position
+      game.currentPosition = { row, col };
+
+      // Find clue(s) for this cell
+      const key = `${row}-${col}`;
+      const cellClues = game.cellClueMap[key];
+
+      if (!cellClues) return;
+
+      // Determine which clue to select
+      // If cell has both directions, use current direction
+      // Otherwise, use whichever direction is available
+      let clue, direction;
+
+      if (cellClues[game.currentDirection]) {
+        clue = cellClues[game.currentDirection];
+        direction = game.currentDirection;
+      } else if (cellClues.across) {
+        clue = cellClues.across;
+        direction = 'across';
+      } else {
+        clue = cellClues.down;
+        direction = 'down';
+      }
+
+      // Update state and visuals
+      game.currentDirection = direction;
+      game.currentClue = {
+        number: clue.number,
+        row: clue.row,
+        col: clue.col,
+        length: clue.answer.length
+      };
+
+      updateHighlights(game);
+    });
+  });
+}
+
+function updateHighlights(game) {
+  clearAllHighlights();
+
+  if (!game.currentClue) return;
+
+  const { row, col, length } = game.currentClue;
+  const direction = game.currentDirection;
+
+  // Highlight word cells
+  for (let i = 0; i < length; i++) {
+    const r = direction === 'across' ? row : row + i;
+    const c = direction === 'across' ? col + i : col;
+    const input = game.getCell(r, c);
+    if (input) {
+      input.parentElement.classList.add('highlighted');
+    }
+  }
+
+  // Mark currently focused cell
+  const { row: focusRow, col: focusCol } = game.currentPosition;
+  const activeInput = game.getCell(focusRow, focusCol);
+  if (activeInput) {
+    activeInput.parentElement.classList.add('active');
+  }
+
+  // Highlight the clue in the list
+  const clueSelector =
+    `.clue-item[data-number="${game.currentClue.number}"]` +
+    `[data-direction="${direction}"]`;
+  const clueEl = document.querySelector(clueSelector);
+  if (clueEl) {
+    clueEl.classList.add('selected');
+    clueEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}</code></pre>
+          </div>
+
+          <div class="code-explanation">
+            <h4>The Selection Logic</h4>
+            <div class="code-line">
+              <code>cellClues[game.currentDirection]</code>
+              <span class="explanation">First, we try to use the current direction. This maintains continuity as the user moves through the puzzle.</span>
+            </div>
+            <div class="code-line">
+              <code>classList.add('active')</code>
+              <span class="explanation">We use 'highlighted' for all cells in the word, but 'active' only for the currently focused cell. This creates the two-tone effect.</span>
+            </div>
+            <div class="code-line">
+              <code>Compound selector with template literal</code>
+              <span class="explanation">We build a CSS selector string that matches elements with both the correct number AND direction. This finds the exact clue in the list.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="debug-exercise">
+        <h4>Find the Bug</h4>
+        <p>This focus handler has a subtle issue. Can you spot it?</p>
+        <div class="code-block">
+          <div class="code-label">JavaScript</div>
+          <pre><code>input.addEventListener('focus', () => {
+  const row = input.dataset.row;
+  const col = input.dataset.col;
+
+  const key = `${row}-${col}`;
+  const cellClues = game.cellClueMap[key];
+
+  // ... rest of handler
+});</code></pre>
+        </div>
+
+        <div class="solution-toggle" onclick="this.classList.toggle('open'); event.stopPropagation();">
+          <div class="solution-header">
+            <h4><span class="icon">💡</span> Answer</h4>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="solution-content">
+            <p><strong>Bug:</strong> <code>row</code> and <code>col</code> are strings, not numbers! The key <code>"2-3"</code> will work correctly, but if you later do math like <code>row + 1</code>, you'll get <code>"21"</code> (string concatenation) instead of <code>3</code> (addition).</p>
+            <p><strong>Fix:</strong> Always parse data attributes to numbers:</p>
+            <div class="code-block">
+              <div class="code-label">JavaScript</div>
+              <pre><code>const row = parseInt(input.dataset.row);
+const col = parseInt(input.dataset.col);</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h2>Direction Toggling</h2>
+
+      <p>When a cell belongs to both an Across and Down word, clicking it again should switch directions. This is a standard crossword UX pattern:</p>
+
+      <div class="analogy">
+        <strong>Analogy:</strong> It's like a toggle switch in your house. Click once for Across (lights on), click again for Down (lights off). The same physical location, different states.
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Solution: Toggle Direction on Re-click</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>function setupCellClickHandlers(game) {
+  document.querySelectorAll('.cell input').forEach(input => {
+    input.addEventListener('click', () => {
+      const row = parseInt(input.dataset.row);
+      const col = parseInt(input.dataset.col);
+
+      // Check if clicking the same cell that's already focused
+      const isSameCell =
+        game.currentPosition.row === row &&
+        game.currentPosition.col === col;
+
+      if (isSameCell) {
+        // Toggle direction if this cell has both
+        const key = `${row}-${col}`;
+        const cellClues = game.cellClueMap[key];
+
+        if (cellClues?.across && cellClues?.down) {
+          // Switch to the other direction
+          game.currentDirection =
+            game.currentDirection === 'across' ? 'down' : 'across';
+
+          // Update to the new clue
+          const newClue = cellClues[game.currentDirection];
+          game.currentClue = {
+            number: newClue.number,
+            row: newClue.row,
+            col: newClue.col,
+            length: newClue.answer.length
+          };
+
+          updateHighlights(game);
+        }
+      }
+      // If it's a different cell, the focus handler will take care of it
+    });
+  });
+}</code></pre>
+          </div>
+
+          <div class="code-explanation">
+            <h4>Toggle Logic</h4>
+            <div class="code-line">
+              <code>isSameCell</code>
+              <span class="explanation">We only toggle direction when clicking the SAME cell. If it's a different cell, we just want normal focus behavior.</span>
+            </div>
+            <div class="code-line">
+              <code>cellClues?.across && cellClues?.down</code>
+              <span class="explanation">Optional chaining (<code>?.</code>) prevents errors if cellClues is undefined. We only toggle if the cell has BOTH directions available.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pitfall">
+        <h4>Click vs Focus: They're Different Events!</h4>
+        <p>When you click a cell, TWO events fire:</p>
+        <ol>
+          <li><strong>click:</strong> Fires when you click</li>
+          <li><strong>focus:</strong> Fires when the element receives focus (can also happen via Tab)</li>
+        </ol>
+        <p>This is why we handle direction toggling in <code>click</code> (only on re-click) and highlighting in <code>focus</code> (happens every time focus changes).</p>
+        <div class="memory-diagram">
+          <pre>
+<span class="comment">// Click on cell A (first time):</span>
+1. focus event → highlights word for current direction
+2. click event → isSameCell is false, does nothing
+
+<span class="comment">// Click on cell A again:</span>
+1. focus event → no change (already focused)
+2. click event → isSameCell is TRUE, toggles direction!
+          </pre>
+        </div>
+      </div>
+
+      <div class="challenge">
+        <h4>Edge Case Challenge</h4>
+        <p>What happens if a user clicks a cell that only has a Down clue, but <code>game.currentDirection</code> is "across"?</p>
+        <p>Trace through the focus handler to see how it handles this case.</p>
+
+        <div class="solution-toggle" onclick="this.classList.toggle('open'); event.stopPropagation();">
+          <div class="solution-header">
+            <h4><span class="icon">💡</span> Answer</h4>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="solution-content">
+            <p>The focus handler checks in order:</p>
+            <ol>
+              <li><code>cellClues[game.currentDirection]</code> → <code>cellClues.across</code> → <code>undefined</code> (no across clue)</li>
+              <li><code>cellClues.across</code> → <code>undefined</code> (checked again, same result)</li>
+              <li><code>cellClues.down</code> → ✓ exists! Uses this clue and sets <code>direction = 'down'</code></li>
+            </ol>
+            <p>The code gracefully falls back to whatever direction is available, then updates <code>game.currentDirection</code> so future cells will try Down first.</p>
+          </div>
+        </div>
+      </div>
+
+      <h2>Key Takeaways</h2>
+
+      <div class="tip-box">
+        <h4>What You Learned</h4>
+        <ul>
+          <li><strong>Data attributes</strong> on clue elements store position info for click handling</li>
+          <li>A <strong>cell-clue map</strong> enables instant lookup of which clues each cell belongs to</li>
+          <li><strong>Bidirectional navigation</strong> means clicking clues highlights cells AND vice versa</li>
+          <li><strong>Direction toggling</strong> on re-click is a standard crossword UX pattern</li>
+          <li>Use <strong>scrollIntoView</strong> to keep the active clue visible in long lists</li>
+          <li>Separate <strong>'highlighted'</strong> (all word cells) from <strong>'active'</strong> (current cell) classes</li>
+        </ul>
+      </div>
+
+      <div class="mental-model">
+        <h4>The State Machine Perspective</h4>
+        <p>Your crossword's navigation is essentially a <strong>state machine</strong>:</p>
+        <div class="memory-diagram">
+          <pre>
+        STATE = {
+          currentPosition: { row, col },  <span class="comment">// Where the cursor is</span>
+          currentDirection: 'across'|'down',  <span class="comment">// Which way we're going</span>
+          currentClue: { number, row, col, length }  <span class="comment">// Active clue data</span>
+        }
+
+        TRANSITIONS:
+        ┌─────────────────────────────────────────────────────────────┐
+        │  click clue → update all state + highlight                  │
+        │  focus cell → update position, maybe switch clue/direction  │
+        │  click same cell → toggle direction if intersection         │
+        └─────────────────────────────────────────────────────────────┘
+
+<span class="highlight">All UI updates flow from state changes, not the other way around!</span>
+          </pre>
+        </div>
+        <p>This is a core principle of modern UI: <strong>state → UI</strong>, not UI → state.</p>
+      </div>
+
+      <div class="checkpoint">
+        <h3>Checkpoint Complete!</h3>
+        <p>Your crossword now has interactive clue navigation! Next, we'll handle keyboard input and validation.</p>
+        <button class="btn btn-success" onclick="completeLesson(3)">Mark Lesson Complete</button>
+      </div>
+    </div>
+
+    <div class="lesson-navigation">
+      <a href="lesson2.html" class="btn btn-outline">&larr; Previous: Rendering</a>
+      <a href="lesson4.html" class="btn btn-primary">Next: Input Handling &rarr;</a>
+    </div>
+  </div>
+
+  <script>
+    const demoPuzzle = {
+      size: 5,
+      grid: [
+        ['H', 'T', 'M', 'L', null],
+        ['E', null, 'A', null, 'C'],
+        ['L', 'O', 'G', 'I', 'C'],
+        ['P', null, 'I', null, 'S'],
+        [null, 'A', 'C', 'E', 'S']
+      ],
+      clues: {
+        across: [
+          { number: 1, row: 0, col: 0, answer: 'HTML', clue: 'Web markup language' },
+          { number: 4, row: 2, col: 0, answer: 'LOGIC', clue: 'Reasoning system' },
+          { number: 6, row: 4, col: 1, answer: 'ACES', clue: 'Top cards in a deck' }
+        ],
+        down: [
+          { number: 1, row: 0, col: 0, answer: 'HELP', clue: 'Assistance' },
+          { number: 2, row: 0, col: 2, answer: 'MAGIC', clue: 'Illusion art' },
+          { number: 3, row: 1, col: 4, answer: 'CSS', clue: 'Styling language' }
+        ]
+      }
+    };
+
+    let cells = [];
+    let currentClue = null;
+    let currentDirection = 'across';
+
+    function getClueNumberMap(puzzle) {
+      const map = {};
+      let num = 1;
+      for (let row = 0; row < puzzle.size; row++) {
+        for (let col = 0; col < puzzle.size; col++) {
+          if (puzzle.grid[row][col] === null) continue;
+          const startsAcross = (col === 0 || puzzle.grid[row][col - 1] === null) &&
+                               (col + 1 < puzzle.size && puzzle.grid[row][col + 1] !== null);
+          const startsDown = (row === 0 || puzzle.grid[row - 1]?.[col] === null) &&
+                             (row + 1 < puzzle.size && puzzle.grid[row + 1]?.[col] !== null);
+          if (startsAcross || startsDown) {
+            map[`${row}-${col}`] = num++;
+          }
+        }
+      }
+      return map;
+    }
+
+    function renderDemo() {
+      const gridContainer = document.getElementById('demo-grid');
+      const grid = document.createElement('div');
+      grid.className = 'demo-grid';
+
+      const clueNumbers = getClueNumberMap(demoPuzzle);
+
+      for (let row = 0; row < demoPuzzle.size; row++) {
+        cells[row] = [];
+        for (let col = 0; col < demoPuzzle.size; col++) {
+          const cellValue = demoPuzzle.grid[row][col];
+          const cell = document.createElement('div');
+          cell.className = 'demo-cell';
+          cell.dataset.row = row;
+          cell.dataset.col = col;
+
+          if (cellValue === null) {
+            cell.classList.add('black');
+            cells[row][col] = null;
+          } else {
+            cell.classList.add('white');
+
+            const clueNum = clueNumbers[`${row}-${col}`];
+            if (clueNum) {
+              const numSpan = document.createElement('span');
+              numSpan.className = 'cell-num';
+              numSpan.textContent = clueNum;
+              cell.appendChild(numSpan);
+            }
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.maxLength = 1;
+            cell.appendChild(input);
+            cells[row][col] = input;
+          }
+
+          grid.appendChild(cell);
+        }
+      }
+
+      gridContainer.innerHTML = '';
+      gridContainer.appendChild(grid);
+
+      // Render clues
+      const acrossContainer = document.getElementById('demo-across');
+      const downContainer = document.getElementById('demo-down');
+
+      acrossContainer.innerHTML = demoPuzzle.clues.across.map(c =>
+        `<div class="clue-item" data-dir="across" data-row="${c.row}" data-col="${c.col}" data-len="${c.answer.length}">
+          <span class="clue-number">${c.number}.</span> ${c.clue}
+        </div>`
+      ).join('');
+
+      downContainer.innerHTML = demoPuzzle.clues.down.map(c =>
+        `<div class="clue-item" data-dir="down" data-row="${c.row}" data-col="${c.col}" data-len="${c.answer.length}">
+          <span class="clue-number">${c.number}.</span> ${c.clue}
+        </div>`
+      ).join('');
+
+      document.querySelectorAll('.clue-item').forEach(item => {
+        item.addEventListener('click', () => selectClue(item));
+      });
+    }
+
+    function selectClue(item) {
+      document.querySelectorAll('.demo-cell').forEach(c => c.classList.remove('highlighted', 'active'));
+      document.querySelectorAll('.clue-item').forEach(c => c.classList.remove('selected'));
+
+      item.classList.add('selected');
+
+      const dir = item.dataset.dir;
+      const row = parseInt(item.dataset.row);
+      const col = parseInt(item.dataset.col);
+      const len = parseInt(item.dataset.len);
+
+      for (let i = 0; i < len; i++) {
+        const r = dir === 'across' ? row : row + i;
+        const c = dir === 'across' ? col + i : col;
+        if (cells[r] && cells[r][c]) {
+          cells[r][c].parentElement.classList.add('highlighted');
+          if (i === 0) cells[r][c].parentElement.classList.add('active');
+        }
+      }
+
+      if (cells[row] && cells[row][col]) {
+        cells[row][col].focus();
+      }
+    }
+
+    function completeLesson(lessonNum) {
+      const completed = JSON.parse(localStorage.getItem('crossword-tutorial-progress') || '[]');
+      if (!completed.includes(lessonNum)) {
+        completed.push(lessonNum);
+        localStorage.setItem('crossword-tutorial-progress', JSON.stringify(completed));
+      }
+      event.target.textContent = 'Completed!';
+      event.target.disabled = true;
+    }
+
+    renderDemo();
+
+    const completed = JSON.parse(localStorage.getItem('crossword-tutorial-progress') || '[]');
+    if (completed.includes(3)) {
+      const btn = document.querySelector('.checkpoint .btn-success');
+      if (btn) {
+        btn.textContent = 'Completed!';
+        btn.disabled = true;
+      }
+    }
+  </script>
+</body>
+</html>

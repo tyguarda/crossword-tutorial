@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 0: JavaScript Refresher | Crossword Tutorial</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+    }
+    .comparison-table th,
+    .comparison-table td {
+      padding: 0.75rem;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+    .comparison-table th {
+      background: rgba(74, 144, 217, 0.2);
+      font-weight: 600;
+    }
+    .comparison-table tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .comparison-table code {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+    }
+    .mini-sandbox {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .mini-sandbox h4 {
+      color: var(--primary);
+      margin-bottom: 1rem;
+    }
+    .mini-sandbox textarea {
+      width: 100%;
+      min-height: 150px;
+      background: #1e1e1e;
+      color: #d4d4d4;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.9rem;
+      resize: vertical;
+    }
+    .mini-sandbox .output {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-top: 0.5rem;
+      font-family: monospace;
+      min-height: 60px;
+      white-space: pre-wrap;
+      color: #58a6ff;
+    }
+    .mini-sandbox button {
+      margin-top: 0.5rem;
+      margin-right: 0.5rem;
+    }
+
+    .mental-model {
+      background: linear-gradient(135deg, rgba(46, 204, 113, 0.15), rgba(39, 174, 96, 0.1));
+      border: 2px solid #27ae60;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .mental-model h4 {
+      color: #2ecc71;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .mental-model h4::before {
+      content: "🧠";
+    }
+
+    .pitfall {
+      background: linear-gradient(135deg, rgba(231, 76, 60, 0.15), rgba(192, 57, 43, 0.1));
+      border: 2px solid #e74c3c;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .pitfall h4 {
+      color: #e74c3c;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .pitfall h4::before {
+      content: "⚠️";
+    }
+
+    .engineer-tip {
+      background: linear-gradient(135deg, rgba(155, 89, 182, 0.15), rgba(142, 68, 173, 0.1));
+      border: 2px solid #9b59b6;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .engineer-tip h4 {
+      color: #9b59b6;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .engineer-tip h4::before {
+      content: "💡";
+    }
+
+    .challenge {
+      background: linear-gradient(135deg, rgba(241, 196, 15, 0.15), rgba(243, 156, 18, 0.1));
+      border: 2px solid #f1c40f;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .challenge h4 {
+      color: #f1c40f;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .challenge h4::before {
+      content: "🎯";
+    }
+
+    .debug-exercise {
+      background: linear-gradient(135deg, rgba(52, 152, 219, 0.15), rgba(41, 128, 185, 0.1));
+      border: 2px solid #3498db;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .debug-exercise h4 {
+      color: #3498db;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .debug-exercise h4::before {
+      content: "🔍";
+    }
+
+    .memory-diagram {
+      background: #1a1a2e;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 1rem 0;
+      font-family: monospace;
+      font-size: 0.85rem;
+      overflow-x: auto;
+    }
+    .memory-diagram .label {
+      color: #888;
+    }
+    .memory-diagram .variable {
+      color: #58a6ff;
+    }
+    .memory-diagram .value {
+      color: #7ee787;
+    }
+    .memory-diagram .arrow {
+      color: #f97583;
+    }
+
+    .quiz-question {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 1rem 0;
+    }
+    .quiz-question p {
+      margin-bottom: 1rem;
+      font-weight: 500;
+    }
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .quiz-option {
+      padding: 0.75rem 1rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .quiz-option:hover {
+      border-color: var(--primary);
+      background: rgba(74, 144, 217, 0.1);
+    }
+    .quiz-option.correct {
+      border-color: #27ae60;
+      background: rgba(39, 174, 96, 0.2);
+    }
+    .quiz-option.incorrect {
+      border-color: #e74c3c;
+      background: rgba(231, 76, 60, 0.2);
+    }
+    .quiz-explanation {
+      margin-top: 1rem;
+      padding: 1rem;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      display: none;
+    }
+
+    .progress-check {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      margin: 0.5rem 0;
+    }
+    .progress-check input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+    }
+
+    .analogy {
+      font-style: italic;
+      padding: 1rem;
+      border-left: 4px solid var(--primary);
+      background: rgba(74, 144, 217, 0.1);
+      margin: 1rem 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="lesson-nav">
+      <a href="../index.html" class="back-link">&larr; Back to Lessons</a>
+      <span>Lesson 0 (Optional Refresher)</span>
+    </nav>
+
+    <header>
+      <h1>JavaScript Refresher</h1>
+      <p>Think like a programmer, not just write code</p>
+    </header>
+
+    <div class="lesson-content">
+      <div class="concept-box">
+        <h4>What This Lesson Is Really About</h4>
+        <p>This isn't just a syntax reference. We'll build <strong>mental models</strong>—ways of thinking about code that help you:</p>
+        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+          <li>Predict what code will do before running it</li>
+          <li>Debug problems by understanding what went wrong</li>
+          <li>Write code that's easy to understand and maintain</li>
+          <li>Make good decisions about how to structure your programs</li>
+        </ul>
+        <p style="margin-top: 0.75rem;"><strong>Estimated time:</strong> 45-60 minutes if you work through the exercises</p>
+      </div>
+
+      <div class="engineer-tip">
+        <h4>How Good Engineers Learn</h4>
+        <p>Don't just read code—<strong>predict</strong> what it will do, then verify. Every time you're wrong, you've discovered a gap in your mental model. That's valuable!</p>
+        <p style="margin-top: 0.5rem;">When you see code examples below, pause and predict the output before reading the explanation.</p>
+      </div>
+
+      <!-- ============================================ -->
+      <!-- SECTION 1: Variables & Memory -->
+      <!-- ============================================ -->
+      <h2>1. Variables: Boxes vs Labels</h2>
+
+      <p>Understanding how variables work in memory is fundamental to avoiding bugs. Let's build the right mental model.</p>
+
+      <div class="mental-model">
+        <h4>Mental Model: Variables as Labels, Not Boxes</h4>
+        <p>Many beginners think of variables as "boxes that hold values." This works for simple cases but breaks down quickly.</p>
+        <p style="margin-top: 0.75rem;"><strong>Better model:</strong> Variables are <em>labels</em> (or sticky notes) that point to values in memory. The value exists somewhere in memory, and the variable is just a name that refers to it.</p>
+      </div>
+
+      <div class="analogy">
+        Think of it like your contacts app. The contact "Mom" doesn't contain your mother—it contains a <em>reference</em> to how to reach her (a phone number). If you copy the contact to "Emergency Contact," both names now point to the same phone number. Changing the phone number in one place changes it for both labels.
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Deep Dive: Primitives vs References</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <p>JavaScript has two categories of values, and they behave very differently:</p>
+
+          <h5 style="margin-top: 1rem; color: var(--primary);">Primitive Values (Copied by Value)</h5>
+          <p>Numbers, strings, booleans, null, undefined, symbols, bigints</p>
+
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>let a = 5;
+let b = a;    // b gets a COPY of the value 5
+b = 10;       // Changing b doesn't affect a
+
+console.log(a);  // 5 (unchanged)
+console.log(b);  // 10</code></pre>
+          </div>
+
+          <div class="memory-diagram">
+<span class="label">Memory after line 2:</span>
+<span class="variable">a</span> <span class="arrow">───▶</span> <span class="value">5</span>
+<span class="variable">b</span> <span class="arrow">───▶</span> <span class="value">5</span>  <span class="label">(separate copy)</span>
+
+<span class="label">Memory after line 3:</span>
+<span class="variable">a</span> <span class="arrow">───▶</span> <span class="value">5</span>
+<span class="variable">b</span> <span class="arrow">───▶</span> <span class="value">10</span> <span class="label">(only b changed)</span>
+          </div>
+
+          <h5 style="margin-top: 1.5rem; color: var(--primary);">Reference Values (Copied by Reference)</h5>
+          <p>Objects, arrays, functions—anything that isn't a primitive</p>
+
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>let arr1 = [1, 2, 3];
+let arr2 = arr1;    // arr2 gets a reference to THE SAME array
+arr2.push(4);       // Modifying through arr2...
+
+console.log(arr1);  // [1, 2, 3, 4] — arr1 changed too!
+console.log(arr2);  // [1, 2, 3, 4]</code></pre>
+          </div>
+
+          <div class="memory-diagram">
+<span class="label">Memory after line 2:</span>
+<span class="variable">arr1</span> <span class="arrow">───┐</span>
+              <span class="arrow">├──▶</span> <span class="value">[1, 2, 3]</span> <span class="label">(one array in memory)</span>
+<span class="variable">arr2</span> <span class="arrow">───┘</span>
+
+<span class="label">Both variables point to the SAME array!</span>
+          </div>
+
+          <div class="pitfall">
+            <h4>Classic Bug: Unintended Mutation</h4>
+            <p>This is one of the most common sources of bugs:</p>
+            <pre style="margin-top: 0.5rem;"><code>function addItem(list, item) {
+  list.push(item);  // This modifies the ORIGINAL array!
+  return list;
+}
+
+const original = [1, 2, 3];
+const result = addItem(original, 4);
+
+console.log(original);  // [1, 2, 3, 4] — Original was mutated!
+// Often this is NOT what you wanted</code></pre>
+            <p style="margin-top: 0.75rem;"><strong>Fix:</strong> Create a copy if you don't want to mutate:</p>
+            <pre style="margin-top: 0.5rem;"><code>function addItem(list, item) {
+  return [...list, item];  // Return NEW array with item added
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> const, let, var: What They Actually Mean</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <table class="comparison-table">
+            <tr>
+              <th>Keyword</th>
+              <th>Can Reassign?</th>
+              <th>Can Mutate?</th>
+              <th>Scope</th>
+            </tr>
+            <tr>
+              <td><code>const</code></td>
+              <td>No</td>
+              <td>Yes (if object/array)</td>
+              <td>Block</td>
+            </tr>
+            <tr>
+              <td><code>let</code></td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Block</td>
+            </tr>
+            <tr>
+              <td><code>var</code></td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Function</td>
+            </tr>
+          </table>
+
+          <div class="code-block">
+            <div class="code-label">JavaScript - Understanding const</div>
+            <pre><code>// const prevents REASSIGNMENT, not MUTATION
+const arr = [1, 2, 3];
+arr.push(4);        // OK! We're mutating, not reassigning
+arr = [5, 6, 7];    // ERROR! Can't reassign a const
+
+const obj = { name: "Alice" };
+obj.name = "Bob";   // OK! Mutating a property
+obj.age = 25;       // OK! Adding a property
+obj = {};           // ERROR! Can't reassign
+
+// Why use const then?
+// It signals INTENT: "this variable always refers to this thing"
+// It catches accidental reassignment bugs
+// It makes code easier to reason about</code></pre>
+          </div>
+
+          <div class="engineer-tip">
+            <h4>The Professional Default</h4>
+            <p><strong>Use <code>const</code> by default.</strong> Only use <code>let</code> when you know you need to reassign. Never use <code>var</code> in new code.</p>
+            <p style="margin-top: 0.5rem;">This isn't arbitrary—it's about reducing cognitive load. When you see <code>const</code>, you know that variable always points to the same thing. When you see <code>let</code>, you know to watch for reassignments.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="challenge">
+        <h4>Challenge: Predict the Output</h4>
+        <p>Before running this code, predict what each console.log will print:</p>
+        <div class="code-block">
+          <div class="code-label">JavaScript</div>
+          <pre><code>const puzzle = { size: 5, cells: ['A', 'B'] };
+const copy = puzzle;
+copy.size = 10;
+copy.cells.push('C');
+
+console.log(puzzle.size);    // ???
+console.log(puzzle.cells);   // ???
+console.log(copy === puzzle); // ???</code></pre>
+        </div>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Challenge Answer</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <div class="code-block">
+            <div class="code-label">Output</div>
+            <pre><code>console.log(puzzle.size);     // 10
+console.log(puzzle.cells);    // ['A', 'B', 'C']
+console.log(copy === puzzle); // true</code></pre>
+          </div>
+          <p><strong>Why?</strong> <code>const copy = puzzle</code> doesn't copy the object—it makes <code>copy</code> point to the same object. Both variables reference the same object in memory, so changes through either variable affect both.</p>
+
+          <p style="margin-top: 1rem;"><strong>To actually copy an object:</strong></p>
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>// Shallow copy (nested objects still shared)
+const copy = { ...puzzle };
+
+// Or for arrays
+const arrCopy = [...originalArray];
+
+// Deep copy (for nested structures)
+const deepCopy = JSON.parse(JSON.stringify(puzzle));</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================ -->
+      <!-- SECTION 2: Functions -->
+      <!-- ============================================ -->
+      <h2>2. Functions: First-Class Citizens</h2>
+
+      <p>In JavaScript, functions are "first-class citizens"—they're values, just like numbers or strings. This is a powerful concept that enables many patterns.</p>
+
+      <div class="mental-model">
+        <h4>Mental Model: Functions Are Values</h4>
+        <p>You can:</p>
+        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+          <li>Store a function in a variable</li>
+          <li>Pass a function as an argument to another function</li>
+          <li>Return a function from a function</li>
+          <li>Store functions in arrays or objects</li>
+        </ul>
+        <p style="margin-top: 0.5rem;">This isn't just a curiosity—it's fundamental to how JavaScript works.</p>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Three Ways to Define Functions</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>// 1. Function Declaration
+// - Hoisted (can call before definition)
+// - Has its own 'this'
+function greet(name) {
+  return `Hello, ${name}!`;
+}
+
+// 2. Function Expression
+// - NOT hoisted
+// - Has its own 'this'
+const greet = function(name) {
+  return `Hello, ${name}!`;
+};
+
+// 3. Arrow Function
+// - NOT hoisted
+// - Does NOT have its own 'this' (inherits from parent)
+// - Shorter syntax
+const greet = (name) => {
+  return `Hello, ${name}!`;
+};
+
+// Arrow function shortcuts:
+const greet = (name) => `Hello, ${name}!`;  // Implicit return
+const double = x => x * 2;                   // Single param: no parens needed
+const getPI = () => 3.14159;                 // No params: empty parens required</code></pre>
+          </div>
+
+          <div class="concept-box" style="margin-top: 1rem;">
+            <h4>When to Use Which?</h4>
+            <p><strong>Arrow functions</strong> for most cases, especially:</p>
+            <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+              <li>Callbacks: <code>array.map(x => x * 2)</code></li>
+              <li>Short functions that fit on one line</li>
+              <li>When you need to preserve <code>this</code> from the outer scope</li>
+            </ul>
+            <p style="margin-top: 0.75rem;"><strong>Function declarations</strong> for:</p>
+            <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+              <li>Top-level named functions</li>
+              <li>When you need hoisting (rare)</li>
+              <li>Methods that need their own <code>this</code></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Callbacks: Functions as Arguments</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <p>A callback is a function passed to another function, to be called later. This pattern is everywhere in JavaScript.</p>
+
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>// Simple example: Array's forEach
+const numbers = [1, 2, 3];
+
+// We pass a function as an argument
+numbers.forEach(function(num) {
+  console.log(num);
+});
+
+// Same thing with arrow function (more common)
+numbers.forEach(num => console.log(num));
+
+// What's happening under the hood?
+// forEach is essentially doing this:
+function forEach(array, callback) {
+  for (let i = 0; i < array.length; i++) {
+    callback(array[i], i, array);  // Call your function for each element
+  }
+}</code></pre>
+          </div>
+
+          <div class="mental-model">
+            <h4>Think of Callbacks as "Instructions to Follow Later"</h4>
+            <p>When you pass a callback, you're saying: "Here's what I want you to do with each item. I'll let you handle the looping/timing/whatever, just call my function when appropriate."</p>
+          </div>
+
+          <div class="code-block">
+            <div class="code-label">JavaScript - Real World Example</div>
+            <pre><code>// Event listeners are callbacks
+button.addEventListener('click', () => {
+  console.log('Button was clicked!');
+});
+// Translation: "When a click happens, call this function"
+
+// setTimeout uses callbacks
+setTimeout(() => {
+  console.log('3 seconds passed!');
+}, 3000);
+// Translation: "After 3000ms, call this function"
+
+// Array methods use callbacks
+const doubled = numbers.map(n => n * 2);
+// Translation: "For each number, call this function and collect the results"</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="pitfall">
+        <h4>Common Mistake: Calling vs Passing Functions</h4>
+        <div class="code-block">
+          <div class="code-label">JavaScript</div>
+          <pre><code>function handleClick() {
+  console.log('Clicked!');
+}
+
+// WRONG: This CALLS the function immediately
+button.addEventListener('click', handleClick());
+// handleClick() executes NOW, returns undefined
+// undefined is passed to addEventListener
+
+// RIGHT: This PASSES the function to be called later
+button.addEventListener('click', handleClick);
+// The function itself is passed, called when click happens</code></pre>
+        </div>
+        <p><strong>Rule:</strong> Parentheses <code>()</code> mean "call this function now." Without them, you're referring to the function itself as a value.</p>
+      </div>
+
+      <!-- ============================================ -->
+      <!-- SECTION 3: Array Methods -->
+      <!-- ============================================ -->
+      <h2>3. Array Methods: Transform, Don't Loop</h2>
+
+      <p>Modern JavaScript favors <strong>declarative</strong> array methods over <strong>imperative</strong> loops. Understanding when to use each method is a key skill.</p>
+
+      <div class="mental-model">
+        <h4>Imperative vs Declarative</h4>
+        <p><strong>Imperative:</strong> "Here's exactly HOW to do it, step by step"</p>
+        <p><strong>Declarative:</strong> "Here's WHAT I want, figure out the how"</p>
+        <div class="code-block" style="margin-top: 0.75rem;">
+          <div class="code-label">Comparison</div>
+          <pre><code>// Imperative: I control every detail
+const doubled = [];
+for (let i = 0; i < numbers.length; i++) {
+  doubled.push(numbers[i] * 2);
+}
+
+// Declarative: I describe what I want
+const doubled = numbers.map(n => n * 2);</code></pre>
+        </div>
+        <p style="margin-top: 0.75rem;">Declarative code is often more readable because it expresses <em>intent</em>. When you see <code>.map()</code>, you immediately know "this transforms each element."</p>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> The Big Six: Array Methods You Must Know</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <h5 style="color: var(--primary);">1. forEach - Do something with each item (no return value)</h5>
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>const cells = ['A', 'B', 'C'];
+
+// Use when: You want SIDE EFFECTS (logging, DOM updates, etc.)
+cells.forEach((cell, index) => {
+  console.log(`Cell ${index}: ${cell}`);
+});
+
+// forEach returns undefined - it's for doing, not transforming
+// If you need a result, use map instead</code></pre>
+          </div>
+
+          <h5 style="color: var(--primary); margin-top: 1.5rem;">2. map - Transform each item into something new</h5>
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>const numbers = [1, 2, 3, 4, 5];
+
+// Use when: You want to TRANSFORM each element
+const doubled = numbers.map(n => n * 2);
+// [2, 4, 6, 8, 10]
+
+const cells = numbers.map(n => `cell-${n}`);
+// ['cell-1', 'cell-2', 'cell-3', 'cell-4', 'cell-5']
+
+// Key insight: map returns a NEW array of the SAME LENGTH
+// Every input element produces exactly one output element</code></pre>
+          </div>
+
+          <h5 style="color: var(--primary); margin-top: 1.5rem;">3. filter - Keep items that pass a test</h5>
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>const numbers = [1, 2, 3, 4, 5, 6];
+
+// Use when: You want to REMOVE some elements
+const evens = numbers.filter(n => n % 2 === 0);
+// [2, 4, 6]
+
+const grid = ['A', null, 'B', null, 'C'];
+const letters = grid.filter(cell => cell !== null);
+// ['A', 'B', 'C']
+
+// Key insight: filter returns a NEW array with FEWER OR EQUAL elements
+// The callback returns true (keep) or false (discard)</code></pre>
+          </div>
+
+          <h5 style="color: var(--primary); margin-top: 1.5rem;">4. find - Get the first match</h5>
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>const users = [
+  { id: 1, name: 'Alice' },
+  { id: 2, name: 'Bob' },
+  { id: 3, name: 'Charlie' }
+];
+
+// Use when: You want ONE element (or undefined if not found)
+const bob = users.find(user => user.name === 'Bob');
+// { id: 2, name: 'Bob' }
+
+const missing = users.find(user => user.name === 'Dave');
+// undefined
+
+// Related: findIndex returns the INDEX (or -1 if not found)
+const bobIndex = users.findIndex(user => user.name === 'Bob');
+// 1</code></pre>
+          </div>
+
+          <h5 style="color: var(--primary); margin-top: 1.5rem;">5. some / every - Boolean checks</h5>
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>const numbers = [1, 2, 3, 4, 5];
+
+// some: Does ANY element pass the test?
+const hasEven = numbers.some(n => n % 2 === 0);  // true
+const hasNegative = numbers.some(n => n < 0);    // false
+
+// every: Do ALL elements pass the test?
+const allPositive = numbers.every(n => n > 0);   // true
+const allEven = numbers.every(n => n % 2 === 0); // false
+
+// Useful for validation
+const grid = ['A', 'B', 'C'];
+const isComplete = grid.every(cell => cell !== null);</code></pre>
+          </div>
+
+          <h5 style="color: var(--primary); margin-top: 1.5rem;">6. reduce - Accumulate to a single value</h5>
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>const numbers = [1, 2, 3, 4, 5];
+
+// reduce takes: (accumulator, currentValue) => newAccumulator
+const sum = numbers.reduce((total, n) => total + n, 0);
+// 15
+
+// How it works, step by step:
+// Start: total = 0 (initial value)
+// Step 1: total = 0 + 1 = 1
+// Step 2: total = 1 + 2 = 3
+// Step 3: total = 3 + 3 = 6
+// Step 4: total = 6 + 4 = 10
+// Step 5: total = 10 + 5 = 15
+
+// More complex example: count occurrences
+const letters = ['a', 'b', 'a', 'c', 'a', 'b'];
+const counts = letters.reduce((acc, letter) => {
+  acc[letter] = (acc[letter] || 0) + 1;
+  return acc;
+}, {});
+// { a: 3, b: 2, c: 1 }</code></pre>
+          </div>
+
+          <div class="engineer-tip">
+            <h4>Choosing the Right Method</h4>
+            <p>Ask yourself these questions:</p>
+            <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+              <li>Do I need to <strong>transform</strong> each element? → <code>map</code></li>
+              <li>Do I need to <strong>remove</strong> some elements? → <code>filter</code></li>
+              <li>Do I need to <strong>find</strong> one element? → <code>find</code></li>
+              <li>Do I need to <strong>check</strong> elements? → <code>some</code>/<code>every</code></li>
+              <li>Do I need to <strong>combine</strong> into one value? → <code>reduce</code></li>
+              <li>Do I just need <strong>side effects</strong>? → <code>forEach</code></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Chaining Methods: The Power Move</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <p>Since <code>map</code> and <code>filter</code> return new arrays, you can chain them:</p>
+
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>const grid = [
+  { letter: 'A', isBlack: false },
+  { letter: null, isBlack: true },
+  { letter: 'b', isBlack: false },
+  { letter: null, isBlack: true },
+  { letter: 'C', isBlack: false }
+];
+
+// Chain: filter → map → join
+const word = grid
+  .filter(cell => !cell.isBlack)     // Keep only white cells
+  .map(cell => cell.letter)          // Extract just the letters
+  .map(letter => letter.toUpperCase()) // Uppercase them
+  .join('');                          // Combine into string
+
+// Result: "ABC"
+
+// Read it like a sentence:
+// "Take grid, keep non-black cells, get their letters,
+//  uppercase them, join into a string"</code></pre>
+          </div>
+
+          <div class="pitfall">
+            <h4>Chaining Pitfall: Readability</h4>
+            <p>Chains are powerful but can become unreadable. If your chain is more than 3-4 operations, consider breaking it up with meaningful variable names:</p>
+            <pre style="margin-top: 0.5rem;"><code>// Hard to follow
+const result = data.filter(x => x.active).map(x => x.items).flat().filter(x => x.price > 100).reduce((a, b) => a + b.price, 0);
+
+// Better: Name the intermediate steps
+const activeRecords = data.filter(x => x.active);
+const allItems = activeRecords.flatMap(x => x.items);
+const expensiveItems = allItems.filter(x => x.price > 100);
+const totalPrice = expensiveItems.reduce((sum, item) => sum + item.price, 0);</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="challenge">
+        <h4>Challenge: Crossword Cell Counter</h4>
+        <p>Given this grid, use array methods to count how many white cells contain the correct letter:</p>
+        <div class="code-block">
+          <div class="code-label">JavaScript</div>
+          <pre><code>const puzzle = {
+  answer: ['C', 'A', 'T', null, 'D', 'O', 'G'],
+  userInput: ['C', 'A', 'X', null, 'D', 'O', 'G']
+};
+
+// Your task: Count correct answers (where answer matches userInput)
+// Expected output: 5 (C, A, D, O, G are correct; X is wrong; null is skipped)</code></pre>
+        </div>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Challenge Solution</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>// Solution 1: filter + length
+const correctCount = puzzle.answer.filter((letter, index) => {
+  if (letter === null) return false;  // Skip black cells
+  return letter === puzzle.userInput[index];
+}).length;
+
+// Solution 2: reduce (more explicit)
+const correctCount = puzzle.answer.reduce((count, letter, index) => {
+  if (letter === null) return count;  // Skip black cells
+  if (letter === puzzle.userInput[index]) return count + 1;
+  return count;
+}, 0);
+
+// Both return: 5</code></pre>
+          </div>
+          <p><strong>Which is better?</strong> The <code>filter</code> approach is more readable for this case. Use <code>reduce</code> when you need more complex accumulation logic.</p>
+        </div>
+      </div>
+
+      <!-- ============================================ -->
+      <!-- SECTION 4: Objects & Destructuring -->
+      <!-- ============================================ -->
+      <h2>4. Objects: Structure and Access Patterns</h2>
+
+      <p>Objects are JavaScript's primary way of organizing related data. Mastering object patterns makes your code cleaner and more expressive.</p>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Destructuring: Extract What You Need</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <p>Destructuring lets you "unpack" values from objects and arrays into variables:</p>
+
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>const puzzle = {
+  size: 5,
+  title: "Daily Crossword",
+  difficulty: "medium",
+  author: { name: "Alice", id: 42 }
+};
+
+// WITHOUT destructuring (repetitive)
+const size = puzzle.size;
+const title = puzzle.title;
+
+// WITH destructuring (clean)
+const { size, title } = puzzle;
+
+// Rename while destructuring
+const { size: gridSize, title: puzzleTitle } = puzzle;
+console.log(gridSize);  // 5
+
+// Default values
+const { theme = 'light' } = puzzle;  // theme doesn't exist, defaults to 'light'
+
+// Nested destructuring
+const { author: { name: authorName } } = puzzle;
+console.log(authorName);  // "Alice"</code></pre>
+          </div>
+
+          <div class="code-block">
+            <div class="code-label">JavaScript - In Function Parameters</div>
+            <pre><code>// WITHOUT destructuring
+function renderCell(cell) {
+  console.log(`Row: ${cell.row}, Col: ${cell.col}, Letter: ${cell.letter}`);
+}
+
+// WITH destructuring in parameter
+function renderCell({ row, col, letter }) {
+  console.log(`Row: ${row}, Col: ${col}, Letter: ${letter}`);
+}
+
+// This is VERY common in React and modern JS
+// It makes the function signature self-documenting</code></pre>
+          </div>
+
+          <div class="engineer-tip">
+            <h4>When to Destructure</h4>
+            <p><strong>Do destructure when:</strong></p>
+            <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+              <li>You use a property multiple times</li>
+              <li>The property name is long or nested</li>
+              <li>You want to make function parameters explicit</li>
+            </ul>
+            <p style="margin-top: 0.5rem;"><strong>Don't destructure when:</strong></p>
+            <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+              <li>You only use the property once</li>
+              <li>You need to access many properties dynamically</li>
+              <li>It makes the code harder to follow</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Spread Operator: Copy and Merge</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <p>The spread operator (<code>...</code>) expands an object or array "in place":</p>
+
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>// COPYING objects (shallow copy)
+const original = { a: 1, b: 2 };
+const copy = { ...original };
+copy.a = 99;
+console.log(original.a);  // 1 (unchanged)
+
+// MERGING objects
+const defaults = { theme: 'light', size: 5 };
+const userPrefs = { theme: 'dark' };
+const settings = { ...defaults, ...userPrefs };
+// { theme: 'dark', size: 5 }
+// Later properties override earlier ones
+
+// COPYING arrays
+const arr = [1, 2, 3];
+const arrCopy = [...arr];
+
+// COMBINING arrays
+const combined = [...arr, 4, 5, ...otherArr];</code></pre>
+          </div>
+
+          <div class="pitfall">
+            <h4>Shallow vs Deep Copy</h4>
+            <p>Spread only copies one level deep. Nested objects are still shared:</p>
+            <pre style="margin-top: 0.5rem;"><code>const original = {
+  name: 'Puzzle',
+  grid: [[1, 2], [3, 4]]  // Nested array
+};
+
+const copy = { ...original };
+copy.name = 'Changed';       // OK - doesn't affect original
+copy.grid[0][0] = 99;        // PROBLEM - affects original!
+
+console.log(original.grid[0][0]);  // 99 (oops!)
+
+// For deep copies, use:
+const deepCopy = JSON.parse(JSON.stringify(original));
+// Or a library like lodash's cloneDeep</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================ -->
+      <!-- SECTION 5: Truthy/Falsy -->
+      <!-- ============================================ -->
+      <h2>5. Truthy, Falsy, and Defensive Coding</h2>
+
+      <p>JavaScript's type coercion can cause subtle bugs. Understanding falsy values and using the right operators prevents headaches.</p>
+
+      <div class="mental-model">
+        <h4>The Falsy Values (Memorize These)</h4>
+        <p>Only 8 values are falsy in JavaScript. Everything else is truthy.</p>
+        <div class="code-block" style="margin-top: 0.75rem;">
+          <div class="code-label">The Complete List</div>
+          <pre><code>false      // boolean false
+0          // zero
+-0         // negative zero
+0n         // BigInt zero
+""         // empty string
+null       // null
+undefined  // undefined
+NaN        // Not a Number</code></pre>
+        </div>
+        <p style="margin-top: 0.75rem;"><strong>Surprising truthies:</strong></p>
+        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+          <li><code>[]</code> - empty array is truthy (unlike Python!)</li>
+          <li><code>{}</code> - empty object is truthy</li>
+          <li><code>"0"</code> - string zero is truthy</li>
+          <li><code>"false"</code> - string "false" is truthy</li>
+        </ul>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Three Operators: ||, ??, and ?.</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <h5 style="color: var(--primary);">|| (OR) - Default for any falsy value</h5>
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>// Returns first truthy value, or last value
+const name = userInput || "Guest";
+
+// PROBLEM: 0 and "" are falsy!
+const count = userCount || 10;
+// If userCount is 0, this returns 10 (probably wrong!)
+
+const text = userText || "default";
+// If userText is "", this returns "default" (probably wrong!)</code></pre>
+          </div>
+
+          <h5 style="color: var(--primary); margin-top: 1.5rem;">?? (Nullish Coalescing) - Default only for null/undefined</h5>
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>// Returns right side ONLY if left is null or undefined
+const count = userCount ?? 10;
+// If userCount is 0, this returns 0 (correct!)
+// If userCount is null/undefined, returns 10
+
+const text = userText ?? "default";
+// If userText is "", this returns "" (correct!)
+// If userText is null/undefined, returns "default"
+
+// USE ?? WHEN 0 OR "" ARE VALID VALUES</code></pre>
+          </div>
+
+          <h5 style="color: var(--primary); margin-top: 1.5rem;">?. (Optional Chaining) - Safe property access</h5>
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>const cell = null;
+
+// WITHOUT optional chaining
+// cell.value  // ERROR: Cannot read property of null
+
+// WITH optional chaining
+cell?.value    // undefined (no error)
+
+// Chain multiple levels
+const letter = puzzle?.grid?.[0]?.[0];
+
+// With function calls
+obj?.method?.();  // Calls method only if it exists
+
+// Common pattern: combine with ??
+const value = cell?.value ?? 'default';</code></pre>
+          </div>
+
+          <div class="engineer-tip">
+            <h4>Decision Guide</h4>
+            <table class="comparison-table">
+              <tr>
+                <th>Scenario</th>
+                <th>Use</th>
+              </tr>
+              <tr>
+                <td>Default if null/undefined, but keep 0 or ""</td>
+                <td><code>??</code></td>
+              </tr>
+              <tr>
+                <td>Default if any falsy value</td>
+                <td><code>||</code></td>
+              </tr>
+              <tr>
+                <td>Access property that might not exist</td>
+                <td><code>?.</code></td>
+              </tr>
+              <tr>
+                <td>All of the above</td>
+                <td><code>obj?.prop ?? default</code></td>
+              </tr>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="debug-exercise">
+        <h4>Debug This Code</h4>
+        <p>This code has a bug related to falsy values. Can you spot it?</p>
+        <div class="code-block">
+          <div class="code-label">JavaScript</div>
+          <pre><code>function getCellLetter(grid, row, col) {
+  const cell = grid[row] && grid[row][col];
+  const letter = cell.letter || '';
+  return letter.toUpperCase();
+}
+
+// This crashes sometimes. Why?</code></pre>
+        </div>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Bug Explanation & Fix</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <p><strong>The bug:</strong> If <code>grid[row]</code> doesn't exist, <code>cell</code> becomes <code>undefined</code>. Then <code>cell.letter</code> throws an error.</p>
+
+          <div class="code-block">
+            <div class="code-label">JavaScript - Fixed Version</div>
+            <pre><code>function getCellLetter(grid, row, col) {
+  // Use optional chaining for safe access
+  const letter = grid?.[row]?.[col]?.letter ?? '';
+  return letter.toUpperCase();
+}
+
+// Or more explicitly:
+function getCellLetter(grid, row, col) {
+  const cell = grid?.[row]?.[col];
+  if (!cell) return '';
+  return (cell.letter ?? '').toUpperCase();
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================ -->
+      <!-- SECTION 6: DOM -->
+      <!-- ============================================ -->
+      <h2>6. DOM Manipulation: The Bridge to the Page</h2>
+
+      <p>The DOM (Document Object Model) is how JavaScript sees the HTML page. Understanding it is essential for any interactive web app.</p>
+
+      <div class="mental-model">
+        <h4>Mental Model: The DOM as a Tree</h4>
+        <p>The browser parses HTML into a tree of objects. Each HTML element becomes a "node" in this tree, and JavaScript can read, modify, add, or remove nodes.</p>
+        <div class="memory-diagram">
+document
+└── html
+    ├── head
+    │   └── title
+    └── body
+        ├── div#app
+        │   ├── h1
+        │   └── div.grid
+        │       ├── div.cell
+        │       ├── div.cell
+        │       └── div.cell
+        └── script
+        </div>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Selecting Elements</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>// BY ID - returns single element or null
+const grid = document.getElementById('crossword-grid');
+
+// BY CSS SELECTOR - returns first match or null
+const firstCell = document.querySelector('.cell');
+const specific = document.querySelector('[data-row="0"][data-col="1"]');
+const nested = document.querySelector('#grid .cell.active');
+
+// ALL MATCHING - returns NodeList (array-like)
+const allCells = document.querySelectorAll('.cell');
+
+// NodeList has forEach, but for map/filter, convert to array:
+const cellArray = Array.from(allCells);
+// or
+const cellArray = [...allCells];</code></pre>
+          </div>
+
+          <div class="engineer-tip">
+            <h4>querySelector vs getElementById</h4>
+            <p><code>getElementById</code> is slightly faster, but <code>querySelector</code> is more flexible and the performance difference is negligible for most apps. Many developers use <code>querySelector</code> for everything for consistency.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Creating and Modifying Elements</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>// CREATE an element
+const div = document.createElement('div');
+
+// SET attributes and content
+div.id = 'cell-0-0';
+div.className = 'cell white';  // Sets entire class string
+div.classList.add('selected'); // Adds one class
+div.classList.remove('selected');
+div.classList.toggle('selected');  // Add if missing, remove if present
+
+// Set text content (safe - escapes HTML)
+div.textContent = 'A';
+
+// Set HTML content (careful with user input!)
+div.innerHTML = '&lt;span class="letter"&gt;A&lt;/span&gt;';
+
+// DATA ATTRIBUTES - custom data storage
+div.dataset.row = '0';     // Sets data-row="0"
+div.dataset.col = '1';     // Sets data-col="1"
+console.log(div.dataset.row);  // Reads: "0" (always a string)
+
+// ADD to the page
+const parent = document.getElementById('grid');
+parent.appendChild(div);           // Add as last child
+parent.insertBefore(div, sibling); // Add before specific element
+parent.prepend(div);               // Add as first child
+
+// REMOVE from the page
+div.remove();                      // Modern way
+parent.removeChild(div);           // Older way</code></pre>
+          </div>
+
+          <div class="pitfall">
+            <h4>innerHTML Security Risk</h4>
+            <p>Never put user input directly into innerHTML:</p>
+            <pre style="margin-top: 0.5rem;"><code>// DANGEROUS - XSS vulnerability!
+div.innerHTML = userInput;
+
+// If userInput is "&lt;script&gt;stealCookies()&lt;/script&gt;"
+// That script will execute!
+
+// SAFE - use textContent for user text
+div.textContent = userInput;  // Escapes HTML automatically</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Event Handling In Depth</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>// BASIC LISTENER
+button.addEventListener('click', (event) => {
+  console.log('Clicked!');
+  console.log(event.target);  // The element that was clicked
+});
+
+// THE EVENT OBJECT
+input.addEventListener('keydown', (e) => {
+  e.key;         // "a", "Enter", "ArrowLeft", "Shift"
+  e.code;        // "KeyA", "Enter", "ArrowLeft", "ShiftLeft"
+  e.target;      // The element that triggered the event
+  e.target.value // For inputs: the current value
+
+  e.preventDefault();    // Stop default behavior
+  e.stopPropagation();   // Stop event from bubbling up
+});
+
+// COMMON EVENTS
+// 'click'     - Mouse click
+// 'input'     - Input value changed (fires as you type)
+// 'change'    - Input value changed (fires on blur)
+// 'keydown'   - Key pressed
+// 'keyup'     - Key released
+// 'focus'     - Element received focus
+// 'blur'      - Element lost focus
+// 'submit'    - Form submitted</code></pre>
+          </div>
+
+          <h5 style="color: var(--primary); margin-top: 1.5rem;">Event Delegation: The Efficient Pattern</h5>
+          <p>Instead of adding listeners to many elements, add one to their parent:</p>
+
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>// BAD: Adding listener to every cell
+document.querySelectorAll('.cell').forEach(cell => {
+  cell.addEventListener('click', handleCellClick);
+});
+// Problem: 100 cells = 100 listeners. Memory waste!
+// Problem: New cells added later won't have listeners!
+
+// GOOD: One listener on the parent
+document.getElementById('grid').addEventListener('click', (e) => {
+  // Check if the clicked element is a cell
+  const cell = e.target.closest('.cell');
+  if (cell) {
+    handleCellClick(cell);
+  }
+});
+// Benefits: 1 listener regardless of cell count
+// Benefits: Works for dynamically added cells too</code></pre>
+          </div>
+
+          <div class="code-explanation">
+            <h4>Understanding Event Flow</h4>
+            <div class="code-line">
+              <code>e.target</code>
+              <span class="explanation">The actual element that was clicked (could be a child element).</span>
+            </div>
+            <div class="code-line">
+              <code>e.currentTarget</code>
+              <span class="explanation">The element the listener is attached to.</span>
+            </div>
+            <div class="code-line">
+              <code>e.target.closest('.cell')</code>
+              <span class="explanation">Finds nearest ancestor matching selector (including self). Returns null if not found.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================ -->
+      <!-- SECTION 7: Debugging -->
+      <!-- ============================================ -->
+      <h2>7. Debugging: Finding and Fixing Bugs</h2>
+
+      <p>Debugging is a skill that separates struggling programmers from effective ones. These techniques will save you hours.</p>
+
+      <div class="mental-model">
+        <h4>The Scientific Method for Debugging</h4>
+        <ol style="margin-left: 1.5rem; margin-top: 0.5rem;">
+          <li><strong>Observe:</strong> What exactly is happening? What did you expect?</li>
+          <li><strong>Hypothesize:</strong> What could cause this difference?</li>
+          <li><strong>Test:</strong> Add logging or use debugger to verify your hypothesis</li>
+          <li><strong>Repeat:</strong> If wrong, form a new hypothesis</li>
+        </ol>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Console Methods Beyond console.log</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>// Basic logging
+console.log('Value:', value);
+
+// Log objects as tables
+console.table([
+  { name: 'Alice', score: 100 },
+  { name: 'Bob', score: 85 }
+]);
+
+// Group related logs
+console.group('Processing cells');
+console.log('Cell 1...');
+console.log('Cell 2...');
+console.groupEnd();
+
+// Conditional logging
+console.assert(value > 0, 'Value should be positive!', value);
+
+// Time operations
+console.time('render');
+renderGrid();
+console.timeEnd('render');  // "render: 12.34ms"
+
+// Stack trace
+console.trace('How did we get here?');
+
+// Styled logs (in browser)
+console.log('%cImportant!', 'color: red; font-size: 20px');</code></pre>
+          </div>
+
+          <div class="engineer-tip">
+            <h4>Pro Tip: Labeled Logs</h4>
+            <p>Always label your logs so you know what you're looking at:</p>
+            <pre style="margin-top: 0.5rem;"><code>// BAD - What is this?
+console.log(x);
+
+// GOOD - Self-documenting
+console.log('cell position:', { row, col });
+console.log('user input:', input.value);
+console.log('puzzle state:', puzzle);</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Using the Browser Debugger</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <p>The browser's debugger is more powerful than console.log:</p>
+
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>function processCell(cell) {
+  // Add a breakpoint in code:
+  debugger;  // Execution pauses here when DevTools is open
+
+  const letter = cell.letter;
+  // ... rest of function
+}
+
+// Or set breakpoints in DevTools:
+// 1. Open DevTools (F12 or Cmd+Option+I)
+// 2. Go to Sources tab
+// 3. Find your file
+// 4. Click line number to add breakpoint</code></pre>
+          </div>
+
+          <div class="step-breakdown">
+            <h4>Debugger Controls</h4>
+            <div class="step">
+              <div class="step-number">▶</div>
+              <div class="step-content">
+                <strong>Continue (F8)</strong> — Run until next breakpoint
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-number">⤵</div>
+              <div class="step-content">
+                <strong>Step Over (F10)</strong> — Execute current line, move to next
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-number">↓</div>
+              <div class="step-content">
+                <strong>Step Into (F11)</strong> — Enter function being called
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-number">↑</div>
+              <div class="step-content">
+                <strong>Step Out (Shift+F11)</strong> — Finish current function, return to caller
+              </div>
+            </div>
+          </div>
+
+          <p style="margin-top: 1rem;">While paused, you can:</p>
+          <ul style="margin-left: 1.5rem;">
+            <li>Hover over variables to see their values</li>
+            <li>Use the Console to evaluate expressions</li>
+            <li>See the call stack (how you got here)</li>
+            <li>Watch specific expressions</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="debug-exercise">
+        <h4>Practice: Debug This Function</h4>
+        <p>This function should return the first empty cell position, but it has a bug:</p>
+        <div class="code-block">
+          <div class="code-label">JavaScript</div>
+          <pre><code>function findFirstEmpty(grid) {
+  for (let row = 0; row < grid.length; row++) {
+    for (let col = 0; col < grid[row].length; col++) {
+      if (!grid[row][col]) {
+        return { row, col };
+      }
+    }
+  }
+  return null;
+}
+
+const grid = [
+  ['A', 'B', 'C'],
+  ['D', '',  'F'],  // Empty string at (1, 1)
+  ['G', 'H', 'I']
+];
+
+const result = findFirstEmpty(grid);
+console.log(result);  // What does this return? Is it correct?</code></pre>
+        </div>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Debug Exercise Solution</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <p><strong>The bug:</strong> The function returns <code>{ row: 1, col: 1 }</code>, which is correct! But wait—if the "empty" marker were <code>null</code> instead of <code>""</code>, we'd still catch it.</p>
+
+          <p style="margin-top: 0.75rem;"><strong>The potential issue:</strong> The check <code>!grid[row][col]</code> treats ALL falsy values as "empty"—including <code>0</code>, which might be a valid value in some contexts.</p>
+
+          <div class="code-block">
+            <div class="code-label">JavaScript - More Explicit Version</div>
+            <pre><code>function findFirstEmpty(grid) {
+  for (let row = 0; row < grid.length; row++) {
+    for (let col = 0; col < grid[row].length; col++) {
+      // Be explicit about what "empty" means
+      const cell = grid[row][col];
+      if (cell === null || cell === '' || cell === undefined) {
+        return { row, col };
+      }
+    }
+  }
+  return null;
+}</code></pre>
+          </div>
+          <p><strong>Lesson:</strong> Be explicit about your conditions. Don't rely on falsy coercion unless you've thought through all the edge cases.</p>
+        </div>
+      </div>
+
+      <!-- ============================================ -->
+      <!-- Interactive Sandbox -->
+      <!-- ============================================ -->
+      <h2>8. Practice Sandbox</h2>
+
+      <p>Apply what you've learned. Try these challenges:</p>
+
+      <div class="challenge">
+        <h4>Challenges to Try</h4>
+        <ol style="margin-left: 1.5rem;">
+          <li>Create an array <code>[1, 2, 3, 4, 5]</code> and use <code>filter</code> + <code>map</code> to get the squares of even numbers</li>
+          <li>Write a function that safely gets a nested property: <code>getPath(obj, 'a.b.c')</code></li>
+          <li>Create a function that counts letter frequencies in a string</li>
+        </ol>
+      </div>
+
+      <div class="mini-sandbox">
+        <h4>JavaScript Sandbox</h4>
+        <textarea id="sandbox-code">// Challenge 1: Squares of even numbers
+const numbers = [1, 2, 3, 4, 5];
+const result = numbers
+  .filter(n => n % 2 === 0)
+  .map(n => n * n);
+console.log('Squares of evens:', result);
+
+// Challenge 2: Safe nested property access
+function getPath(obj, path) {
+  return path.split('.').reduce((current, key) => {
+    return current?.[key];
+  }, obj);
+}
+
+const data = { a: { b: { c: 42 } } };
+console.log('Nested value:', getPath(data, 'a.b.c'));
+console.log('Missing path:', getPath(data, 'a.x.y'));
+
+// Challenge 3: Letter frequency counter
+function countLetters(str) {
+  return str.toLowerCase().split('').reduce((counts, char) => {
+    if (/[a-z]/.test(char)) {
+      counts[char] = (counts[char] || 0) + 1;
+    }
+    return counts;
+  }, {});
+}
+
+console.log('Letter counts:', countLetters('Hello World'));</textarea>
+        <button class="btn btn-primary" onclick="runSandbox()">Run Code</button>
+        <button class="btn btn-outline" onclick="clearOutput()">Clear</button>
+        <button class="btn btn-outline" onclick="resetSandbox()">Reset</button>
+        <div class="output" id="sandbox-output"></div>
+      </div>
+
+      <!-- ============================================ -->
+      <!-- Summary -->
+      <!-- ============================================ -->
+      <h2>Key Takeaways</h2>
+
+      <div class="step-breakdown">
+        <div class="step">
+          <div class="step-number">1</div>
+          <div class="step-content">
+            <strong>Variables point to values</strong> — Primitives are copied, objects are referenced. Use <code>const</code> by default.
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">2</div>
+          <div class="step-content">
+            <strong>Functions are values</strong> — Pass them around, use arrow functions for callbacks.
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">3</div>
+          <div class="step-content">
+            <strong>Array methods express intent</strong> — <code>map</code> transforms, <code>filter</code> selects, <code>reduce</code> accumulates.
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">4</div>
+          <div class="step-content">
+            <strong>Destructuring clarifies code</strong> — Extract what you need, name your function parameters.
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">5</div>
+          <div class="step-content">
+            <strong>Use ?? and ?. for safety</strong> — Nullish coalescing and optional chaining prevent common bugs.
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">6</div>
+          <div class="step-content">
+            <strong>Event delegation is efficient</strong> — One listener on a parent, not many on children.
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">7</div>
+          <div class="step-content">
+            <strong>Debug systematically</strong> — Observe, hypothesize, test. Use the debugger, not just console.log.
+          </div>
+        </div>
+      </div>
+
+      <div class="checkpoint">
+        <h3>Ready to Build!</h3>
+        <p>You now have the JavaScript foundations needed for the crossword tutorial. The concepts here—especially array methods, DOM manipulation, and event handling—will appear throughout the project.</p>
+        <a href="lesson1.html" class="btn btn-primary">Start Lesson 1: Grid Structure &rarr;</a>
+      </div>
+    </div>
+
+    <div class="lesson-navigation">
+      <a href="../index.html" class="btn btn-outline">&larr; Back to Hub</a>
+      <a href="lesson1.html" class="btn btn-primary">Lesson 1: Grid Structure &rarr;</a>
+    </div>
+  </div>
+
+  <script>
+    const defaultCode = document.getElementById('sandbox-code').value;
+
+    function runSandbox() {
+      const code = document.getElementById('sandbox-code').value;
+      const output = document.getElementById('sandbox-output');
+
+      const logs = [];
+      const originalLog = console.log;
+      const originalTable = console.table;
+
+      console.log = (...args) => {
+        logs.push(args.map(arg =>
+          typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)
+        ).join(' '));
+      };
+      console.table = (data) => {
+        logs.push(JSON.stringify(data, null, 2));
+      };
+
+      try {
+        eval(code);
+        output.textContent = logs.join('\n') || '(No output)';
+        output.style.color = '#58a6ff';
+      } catch (e) {
+        output.textContent = 'Error: ' + e.message;
+        output.style.color = '#f85149';
+      }
+
+      console.log = originalLog;
+      console.table = originalTable;
+    }
+
+    function clearOutput() {
+      document.getElementById('sandbox-output').textContent = '';
+    }
+
+    function resetSandbox() {
+      document.getElementById('sandbox-code').value = defaultCode;
+      clearOutput();
+    }
+
+    // Quiz functionality
+    document.querySelectorAll('.quiz-option').forEach(option => {
+      option.addEventListener('click', function() {
+        const question = this.closest('.quiz-question');
+        const options = question.querySelectorAll('.quiz-option');
+        const explanation = question.querySelector('.quiz-explanation');
+
+        options.forEach(opt => {
+          opt.classList.remove('correct', 'incorrect');
+          if (opt.dataset.correct === 'true') {
+            opt.classList.add('correct');
+          } else if (opt === this && opt.dataset.correct !== 'true') {
+            opt.classList.add('incorrect');
+          }
+        });
+
+        if (explanation) {
+          explanation.style.display = 'block';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

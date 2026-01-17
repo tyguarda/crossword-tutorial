@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 5: Win Condition & Polish | Crossword Tutorial</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    /* Teaching Component Styles */
+    .mental-model {
+      background: linear-gradient(135deg, rgba(46, 204, 113, 0.15), rgba(39, 174, 96, 0.1));
+      border: 2px solid #27ae60;
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin: 1.5rem 0;
+    }
+    .mental-model h4 {
+      color: #27ae60;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .mental-model h4::before {
+      content: '🧠';
+    }
+    .pitfall {
+      background: linear-gradient(135deg, rgba(231, 76, 60, 0.15), rgba(192, 57, 43, 0.1));
+      border: 2px solid #e74c3c;
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin: 1.5rem 0;
+    }
+    .pitfall h4 {
+      color: #e74c3c;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .pitfall h4::before {
+      content: '⚠️';
+    }
+    .engineer-tip {
+      background: linear-gradient(135deg, rgba(155, 89, 182, 0.15), rgba(142, 68, 173, 0.1));
+      border: 2px solid #9b59b6;
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin: 1.5rem 0;
+    }
+    .engineer-tip h4 {
+      color: #9b59b6;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .engineer-tip h4::before {
+      content: '💡';
+    }
+    .challenge {
+      background: linear-gradient(135deg, rgba(241, 196, 15, 0.15), rgba(243, 156, 18, 0.1));
+      border: 2px solid #f1c40f;
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin: 1.5rem 0;
+    }
+    .challenge h4 {
+      color: #f1c40f;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .challenge h4::before {
+      content: '🎯';
+    }
+    .debug-exercise {
+      background: linear-gradient(135deg, rgba(52, 152, 219, 0.15), rgba(41, 128, 185, 0.1));
+      border: 2px solid #3498db;
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin: 1.5rem 0;
+    }
+    .debug-exercise h4 {
+      color: #3498db;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .debug-exercise h4::before {
+      content: '🔍';
+    }
+    .analogy {
+      border-left: 4px solid #3498db;
+      padding-left: 1rem;
+      margin: 1.5rem 0;
+      font-style: italic;
+      color: var(--text-muted);
+    }
+    .memory-diagram {
+      background: #1a1a2e;
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin: 1rem 0;
+      font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+      font-size: 0.85rem;
+      overflow-x: auto;
+      color: #a0a0a0;
+    }
+    .memory-diagram .label { color: #888; }
+    .memory-diagram .key { color: #f39c12; }
+    .memory-diagram .value { color: #3498db; }
+    .memory-diagram .correct { color: #27ae60; }
+    .memory-diagram .incorrect { color: #e74c3c; }
+    .memory-diagram .comment { color: #666; font-style: italic; }
+
+    .demo-grid {
+      display: inline-grid;
+      gap: 2px;
+      background: #333;
+      padding: 3px;
+      border-radius: 4px;
+      grid-template-columns: repeat(5, 44px);
+    }
+    .demo-cell {
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .demo-cell.white { background: white; }
+    .demo-cell.black { background: #333; }
+    .demo-cell input {
+      width: 100%;
+      height: 100%;
+      border: none;
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      background: transparent;
+      color: #333;
+    }
+    .demo-cell .cell-num {
+      position: absolute;
+      top: 2px;
+      left: 3px;
+      font-size: 0.6rem;
+      color: #666;
+    }
+    .live-demo {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 2rem;
+      margin: 1.5rem 0;
+      text-align: center;
+    }
+    .live-demo h4 {
+      margin-bottom: 1rem;
+      color: var(--primary);
+    }
+    .demo-stats {
+      display: flex;
+      gap: 2rem;
+      justify-content: center;
+      margin-top: 1rem;
+    }
+    .stat-box {
+      background: var(--border);
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--primary);
+    }
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .win-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .win-modal.active { display: flex; }
+    .win-content {
+      background: var(--bg-card);
+      border-radius: 16px;
+      padding: 3rem;
+      text-align: center;
+      max-width: 400px;
+      animation: popIn 0.3s ease;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .win-content h2 {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      color: var(--success);
+    }
+    .confetti {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="lesson-nav">
+      <a href="../index.html" class="back-link">&larr; Back to Lessons</a>
+      <span>Lesson 5 of 5</span>
+    </nav>
+
+    <header>
+      <h1>Win Condition & Polish</h1>
+      <p>Detect completion and add finishing touches</p>
+    </header>
+
+    <div class="lesson-content">
+      <h2>Overview</h2>
+
+      <p>In this final lesson, you'll implement the features that transform your crossword from a functional puzzle into a polished game experience. We'll cover detecting when the player has won, celebrating their success, tracking their time, and saving progress so they can come back later.</p>
+
+      <div class="concept-box">
+        <h4>What Makes a Game Feel Complete?</h4>
+        <p>A game isn't just about the core mechanics—it's about the full experience. Players expect:</p>
+        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+          <li><strong>Clear feedback</strong> when they've accomplished the goal</li>
+          <li><strong>Celebration</strong> of their achievement</li>
+          <li><strong>Progress tracking</strong> so their effort isn't lost</li>
+          <li><strong>Replayability</strong> through metrics like time</li>
+        </ul>
+      </div>
+
+      <!-- ============================================ -->
+      <!-- SECTION 1: Win Detection -->
+      <!-- ============================================ -->
+      <h2>1. Detecting Puzzle Completion</h2>
+
+      <p>The win condition for a crossword is straightforward: every white cell must contain the correct letter. But how we implement this check has implications for performance and user experience.</p>
+
+      <div class="analogy">
+        Think of win detection like grading a test. You can either <strong>re-read every answer</strong> each time a student changes one answer, or you can <strong>keep a running tally</strong> of correct answers and just update the count when something changes. Both work, but one is much faster for large tests.
+      </div>
+
+      <div class="mental-model">
+        <h4>The Two Win Detection Strategies</h4>
+        <p>Understanding when to use each approach is a key engineering decision:</p>
+        <div class="memory-diagram" style="margin-top: 1rem;">
+<span class="label">Strategy 1: Full Scan</span>
+┌─────────────────────────────────────────────────────┐
+│  On every keystroke:                                │
+│    → Loop through ALL cells                         │
+│    → Compare each to expected value                 │
+│    → If any wrong → not complete                    │
+│    → If all correct → WIN!                          │
+│                                                     │
+│  <span class="comment">Simple code, but O(n) on every input</span>              │
+└─────────────────────────────────────────────────────┘
+
+<span class="label">Strategy 2: Incremental Tracking</span>
+┌─────────────────────────────────────────────────────┐
+│  At start: count total cells, set correctCount = 0  │
+│                                                     │
+│  On each keystroke:                                 │
+│    → Was this cell correct before? Is it now?       │
+│    → Update correctCount (+1 or -1)                 │
+│    → If correctCount === totalCells → WIN!          │
+│                                                     │
+│  <span class="comment">More complex state, but O(1) win check</span>            │
+└─────────────────────────────────────────────────────┘
+        </div>
+      </div>
+
+      <div class="concept-box">
+        <h4>Two Approaches to Win Detection</h4>
+        <p>There are two common strategies:</p>
+        <ol style="margin-left: 1.5rem; margin-top: 0.5rem;">
+          <li><strong>Full scan:</strong> Check every cell after each input. Simple but potentially slow for large puzzles.</li>
+          <li><strong>Incremental tracking:</strong> Keep a running count of correct cells. O(1) win check, but more complex state management.</li>
+        </ol>
+        <p style="margin-top: 0.5rem;">For a 5x5 grid (~21 white cells), the full scan is perfectly fine. We'll implement both so you understand the tradeoffs.</p>
+      </div>
+
+      <div class="think-first">
+        <h4>Think About It First</h4>
+        <p>Before looking at the solution, consider: What data do you need to check if a cell is correct? How would you loop through all cells? When should this check run?</p>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Solution: Basic Win Detection</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>function checkPuzzleComplete(puzzle, renderer) {
+  for (let row = 0; row < puzzle.size; row++) {
+    for (let col = 0; col < puzzle.size; col++) {
+      const correctLetter = puzzle.grid[row][col];
+
+      // Skip black cells
+      if (correctLetter === null) continue;
+
+      const input = renderer.getCell(row, col);
+      const userLetter = input?.value.toUpperCase() || '';
+
+      // If any cell is wrong or empty, not complete
+      if (userLetter !== correctLetter) {
+        return false;
+      }
+    }
+  }
+
+  return true;
+}
+
+// Call this after every valid letter input
+function onLetterEntered(puzzle, renderer) {
+  if (checkPuzzleComplete(puzzle, renderer)) {
+    showWinScreen();
+  }
+}</code></pre>
+          </div>
+
+          <div class="code-explanation">
+            <h4>Line-by-Line Breakdown</h4>
+            <div class="code-line">
+              <code>for (let row = 0; row < puzzle.size; row++)</code>
+              <span class="explanation">Outer loop iterates through each row of the grid.</span>
+            </div>
+            <div class="code-line">
+              <code>for (let col = 0; col < puzzle.size; col++)</code>
+              <span class="explanation">Inner loop iterates through each column, covering every cell.</span>
+            </div>
+            <div class="code-line">
+              <code>const correctLetter = puzzle.grid[row][col];</code>
+              <span class="explanation">Get the answer for this cell from our puzzle data.</span>
+            </div>
+            <div class="code-line">
+              <code>if (correctLetter === null) continue;</code>
+              <span class="explanation">Black cells have null—skip them since they can't be filled.</span>
+            </div>
+            <div class="code-line">
+              <code>const input = renderer.getCell(row, col);</code>
+              <span class="explanation">Get the DOM input element at this position.</span>
+            </div>
+            <div class="code-line">
+              <code>const userLetter = input?.value.toUpperCase() || '';</code>
+              <span class="explanation">Get what the user typed, normalized to uppercase. The <code>?.value</code> safely handles null/undefined, and <code>|| ''</code> defaults empty values.</span>
+            </div>
+            <div class="code-line">
+              <code>if (userLetter !== correctLetter) return false;</code>
+              <span class="explanation">Early return: if ANY cell is wrong or empty, puzzle isn't complete.</span>
+            </div>
+            <div class="code-line">
+              <code>return true;</code>
+              <span class="explanation">Only reached if every white cell has the correct letter.</span>
+            </div>
+          </div>
+
+          <div class="tip-box" style="margin-top: 1rem;">
+            <h4>Why Early Return?</h4>
+            <p>The <code>return false</code> inside the loop is an optimization pattern called "early return" or "fail fast." As soon as we find one wrong cell, we know the puzzle isn't complete—no need to check the rest. This makes the average case much faster than always checking every cell.</p>
+          </div>
+
+          <div class="engineer-tip">
+            <h4>The "Fail Fast" Pattern in Action</h4>
+            <p>Early return is one of the most useful patterns in programming. Compare these two approaches:</p>
+            <div class="memory-diagram">
+<span class="incorrect">// Without early return (checks all cells always)</span>
+function isComplete() {
+  let allCorrect = <span class="value">true</span>;
+  for (each cell) {
+    if (cell is wrong) {
+      allCorrect = <span class="value">false</span>;  <span class="comment">// Still continues checking!</span>
+    }
+  }
+  return allCorrect;
+}
+
+<span class="correct">// With early return (stops at first failure)</span>
+function isComplete() {
+  for (each cell) {
+    if (cell is wrong) {
+      return <span class="value">false</span>;  <span class="comment">// Exit immediately!</span>
+    }
+  }
+  return <span class="value">true</span>;
+}
+            </div>
+            <p style="margin-top: 0.75rem;">On a puzzle where only cell #1 is wrong, the first approach checks all 21 cells. The second checks just 1 cell.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="think-first">
+        <h4>Think About It First</h4>
+        <p>The basic approach checks all cells on every keystroke. How could you avoid re-checking cells you already know are correct? What data structure would help track this?</p>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Solution: Optimized Win Detection</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <p>For larger puzzles (15x15 and up), we can optimize by tracking correct cell count incrementally:</p>
+
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>class CrosswordGame {
+  constructor(puzzle, renderer) {
+    this.puzzle = puzzle;
+    this.renderer = renderer;
+    this.totalCells = this.countWhiteCells();
+    this.correctCells = 0;
+    this.cellStates = {};  // Track which cells are currently correct
+  }
+
+  countWhiteCells() {
+    let count = 0;
+    for (let row = 0; row < this.puzzle.size; row++) {
+      for (let col = 0; col < this.puzzle.size; col++) {
+        if (this.puzzle.grid[row][col] !== null) count++;
+      }
+    }
+    return count;
+  }
+
+  onCellChanged(row, col, newValue) {
+    const correct = this.puzzle.grid[row][col];
+    const key = `${row}-${col}`;
+    const wasCorrect = this.cellStates[key] || false;
+    const isCorrect = newValue.toUpperCase() === correct;
+
+    // Update count only when state changes
+    if (wasCorrect && !isCorrect) {
+      this.correctCells--;
+    } else if (!wasCorrect && isCorrect) {
+      this.correctCells++;
+    }
+
+    this.cellStates[key] = isCorrect;
+
+    // O(1) win check!
+    if (this.correctCells === this.totalCells) {
+      this.showWinScreen();
+    }
+  }
+}</code></pre>
+          </div>
+
+          <div class="code-explanation">
+            <h4>Line-by-Line Breakdown</h4>
+            <div class="code-line">
+              <code>this.totalCells = this.countWhiteCells();</code>
+              <span class="explanation">Count all fillable cells once at initialization.</span>
+            </div>
+            <div class="code-line">
+              <code>this.correctCells = 0;</code>
+              <span class="explanation">Running count of cells that currently have the right letter.</span>
+            </div>
+            <div class="code-line">
+              <code>this.cellStates = {};</code>
+              <span class="explanation">Object to track whether each cell is correct. Keys are "row-col" strings.</span>
+            </div>
+            <div class="code-line">
+              <code>const wasCorrect = this.cellStates[key] || false;</code>
+              <span class="explanation">Check if this cell was correct before the user typed.</span>
+            </div>
+            <div class="code-line">
+              <code>const isCorrect = newValue.toUpperCase() === correct;</code>
+              <span class="explanation">Check if the new value matches the answer.</span>
+            </div>
+            <div class="code-line">
+              <code>if (wasCorrect && !isCorrect) this.correctCells--;</code>
+              <span class="explanation">Cell went from correct to wrong—decrement the count.</span>
+            </div>
+            <div class="code-line">
+              <code>else if (!wasCorrect && isCorrect) this.correctCells++;</code>
+              <span class="explanation">Cell went from wrong to correct—increment the count.</span>
+            </div>
+            <div class="code-line">
+              <code>if (this.correctCells === this.totalCells)</code>
+              <span class="explanation">Win check is now O(1)—just compare two numbers!</span>
+            </div>
+          </div>
+
+          <div class="concept-box" style="margin-top: 1rem;">
+            <h4>When to Use Which Approach</h4>
+            <table style="width: 100%; margin-top: 0.5rem; border-collapse: collapse;">
+              <tr style="background: rgba(255,255,255,0.1);">
+                <th style="padding: 0.5rem; text-align: left;">Approach</th>
+                <th style="padding: 0.5rem; text-align: left;">Best For</th>
+                <th style="padding: 0.5rem; text-align: left;">Tradeoff</th>
+              </tr>
+              <tr>
+                <td style="padding: 0.5rem;">Full scan</td>
+                <td style="padding: 0.5rem;">Small puzzles (5x5 to 10x10)</td>
+                <td style="padding: 0.5rem;">Simpler code, no state to manage</td>
+              </tr>
+              <tr>
+                <td style="padding: 0.5rem;">Incremental</td>
+                <td style="padding: 0.5rem;">Large puzzles (15x15+)</td>
+                <td style="padding: 0.5rem;">More complex, but O(1) win check</td>
+              </tr>
+            </table>
+          </div>
+
+          <div class="challenge">
+            <h4>Challenge: Trace the State Changes</h4>
+            <p>Given this starting state, trace what happens when the user changes cell (1,2) from "X" to "O" (where the correct answer is "O"):</p>
+            <div class="memory-diagram">
+<span class="label">Before the change:</span>
+totalCells = <span class="value">21</span>
+correctCells = <span class="value">18</span>
+cellStates = {
+  <span class="key">"0-0"</span>: <span class="correct">true</span>,   <span class="comment">// ... other cells ...</span>
+  <span class="key">"1-2"</span>: <span class="incorrect">false</span>,  <span class="comment">// User had typed "X", answer is "O"</span>
+  <span class="comment">// ... more cells ...</span>
+}
+
+<span class="label">What happens when user types "O" in cell (1,2)?</span>
+1. wasCorrect = cellStates["1-2"] = <span class="incorrect">???</span>
+2. isCorrect = ("O" === "O") = <span class="correct">???</span>
+3. Since wasCorrect is ___ and isCorrect is ___,
+   correctCells goes from 18 to <span class="value">???</span>
+4. Is 19 === 21? <span class="value">???</span> → Keep playing
+            </div>
+            <details style="margin-top: 1rem;">
+              <summary style="cursor: pointer; color: var(--primary);">Reveal Answer</summary>
+              <p style="margin-top: 0.5rem;">1. wasCorrect = <strong>false</strong> (the cell was wrong before)</p>
+              <p>2. isCorrect = <strong>true</strong> ("O" matches the answer "O")</p>
+              <p>3. Since wasCorrect is <strong>false</strong> and isCorrect is <strong>true</strong>, we hit the <code>else if</code> branch and <code>correctCells++</code>, so it goes from 18 to <strong>19</strong></p>
+              <p>4. Is 19 === 21? <strong>No</strong> → puzzle not complete yet</p>
+            </details>
+          </div>
+
+          <div class="pitfall">
+            <h4>Pitfall: Forgetting the "Wrong → Wrong" Case</h4>
+            <p>Notice the incremental code only changes the count when the cell's <em>correctness state</em> changes. If a cell was wrong ("X") and becomes a different wrong value ("Y"), neither branch runs—the count stays the same. This is intentional! If you always incremented/decremented, you'd get incorrect counts.</p>
+            <div class="memory-diagram">
+<span class="comment">// Cell (1,2): answer is "O", user had "X", now types "Y"</span>
+wasCorrect = <span class="incorrect">false</span>   <span class="comment">// "X" !== "O"</span>
+isCorrect = <span class="incorrect">false</span>    <span class="comment">// "Y" !== "O"</span>
+
+<span class="comment">// Neither condition is true:</span>
+if (wasCorrect && !isCorrect) { ... }      <span class="comment">// false && true = false</span>
+else if (!wasCorrect && isCorrect) { ... } <span class="comment">// true && false = false</span>
+
+<span class="comment">// Count stays the same - correct behavior!</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================ -->
+      <!-- SECTION 2: Win Screen -->
+      <!-- ============================================ -->
+      <h2>2. The Win Screen</h2>
+
+      <p>When the player completes the puzzle, we need to celebrate their achievement! A modal overlay provides a clear "you won!" moment and prevents further interaction with the solved puzzle.</p>
+
+      <div class="mental-model">
+        <h4>Modal = A Layer on Top of Everything</h4>
+        <p>Think of a modal as placing a semi-transparent overlay on top of your entire page, with a card floating in the center. The key CSS concepts:</p>
+        <div class="memory-diagram">
+┌───────────────────────────────────────────────────────────┐
+│  <span class="label">Browser Viewport</span>                                        │
+│  ┌─────────────────────────────────────────────────────┐  │
+│  │  <span class="comment">.win-modal (position: fixed, covers everything)</span>    │  │
+│  │  ┌─────────────────────────────────────────────────┐│  │
+│  │  │   <span class="label">Semi-transparent black backdrop</span>             ││  │
+│  │  │        rgba(0, 0, 0, 0.8)                       ││  │
+│  │  │                                                 ││  │
+│  │  │     ┌─────────────────────────┐                 ││  │
+│  │  │     │  <span class="value">.win-content</span>          │                 ││  │
+│  │  │     │                         │                 ││  │
+│  │  │     │   🎉 You Won! 🎉        │                 ││  │
+│  │  │     │   Time: 2:34            │                 ││  │
+│  │  │     │   [Play Again]          │                 ││  │
+│  │  │     │                         │                 ││  │
+│  │  │     └─────────────────────────┘                 ││  │
+│  │  │                                                 ││  │
+│  │  └─────────────────────────────────────────────────┘│  │
+│  └─────────────────────────────────────────────────────┘  │
+│  <span class="comment">z-index: 1000 ensures modal is on top of game grid</span>       │
+└───────────────────────────────────────────────────────────┘
+        </div>
+      </div>
+
+      <div class="think-first">
+        <h4>Think About It First</h4>
+        <p>What information should the win screen show? How will you display it (new page, modal, inline)? How should the user dismiss it?</p>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Solution: Win Screen Modal</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <p>First, the HTML structure for the modal:</p>
+
+          <div class="code-block">
+            <div class="code-label">HTML</div>
+            <pre><code>&lt;div class="win-modal" id="win-modal"&gt;
+  &lt;div class="win-content"&gt;
+    &lt;h2&gt;Congratulations!&lt;/h2&gt;
+    &lt;p&gt;You completed the puzzle!&lt;/p&gt;
+    &lt;div class="win-stats"&gt;
+      &lt;p&gt;Time: &lt;span id="final-time"&gt;0:00&lt;/span&gt;&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class="btn btn-primary" onclick="playAgain()"&gt;Play Again&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+
+          <div class="code-explanation">
+            <h4>HTML Structure Explained</h4>
+            <div class="code-line">
+              <code>&lt;div class="win-modal"&gt;</code>
+              <span class="explanation">The outer container covers the entire screen (using position: fixed).</span>
+            </div>
+            <div class="code-line">
+              <code>&lt;div class="win-content"&gt;</code>
+              <span class="explanation">The inner card that's centered on screen with the actual content.</span>
+            </div>
+            <div class="code-line">
+              <code>&lt;span id="final-time"&gt;</code>
+              <span class="explanation">Placeholder where we'll inject the player's completion time.</span>
+            </div>
+          </div>
+
+          <p style="margin-top: 1.5rem;">Next, the CSS to style and animate it:</p>
+
+          <div class="code-block">
+            <div class="code-label">CSS</div>
+            <pre><code>.win-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.win-modal.active {
+  display: flex;
+}
+
+.win-content {
+  background: white;
+  border-radius: 16px;
+  padding: 3rem;
+  text-align: center;
+  max-width: 400px;
+  animation: popIn 0.3s ease;
+}
+
+@keyframes popIn {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}</code></pre>
+          </div>
+
+          <div class="code-explanation">
+            <h4>CSS Breakdown</h4>
+            <div class="code-line">
+              <code>position: fixed; top/left/right/bottom: 0;</code>
+              <span class="explanation">Covers the entire viewport regardless of scroll position.</span>
+            </div>
+            <div class="code-line">
+              <code>background: rgba(0, 0, 0, 0.8);</code>
+              <span class="explanation">Semi-transparent black backdrop that dims the game behind it.</span>
+            </div>
+            <div class="code-line">
+              <code>display: none;</code>
+              <span class="explanation">Hidden by default—we'll show it by adding the "active" class.</span>
+            </div>
+            <div class="code-line">
+              <code>.win-modal.active { display: flex; }</code>
+              <span class="explanation">When active, use flexbox to center the content card.</span>
+            </div>
+            <div class="code-line">
+              <code>animation: popIn 0.3s ease;</code>
+              <span class="explanation">The card pops in with a satisfying scale animation.</span>
+            </div>
+            <div class="code-line">
+              <code>z-index: 1000;</code>
+              <span class="explanation">Ensures the modal appears above all other content.</span>
+            </div>
+          </div>
+
+          <p style="margin-top: 1.5rem;">Finally, the JavaScript to show/hide it:</p>
+
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>function showWinScreen() {
+  // Stop the timer
+  clearInterval(timerInterval);
+
+  // Display the final time
+  document.getElementById('final-time').textContent = formatTime(elapsedSeconds);
+
+  // Show the modal
+  document.getElementById('win-modal').classList.add('active');
+
+  // Launch celebration effects!
+  launchConfetti();
+}
+
+function playAgain() {
+  // Hide the modal
+  document.getElementById('win-modal').classList.remove('active');
+
+  // Reset the game
+  resetGame();
+}</code></pre>
+          </div>
+
+          <div class="tip-box" style="margin-top: 1rem;">
+            <h4>Accessibility Consideration</h4>
+            <p>For a production game, you'd want to trap focus inside the modal and allow closing with the Escape key. You could also add <code>aria-modal="true"</code> and <code>role="dialog"</code> for screen readers.</p>
+          </div>
+
+          <div class="engineer-tip">
+            <h4>The "display: none → display: flex" Toggle Pattern</h4>
+            <p>Instead of adding/removing elements from the DOM, we keep the modal HTML always present but hidden with <code>display: none</code>. Showing it is as simple as adding a CSS class:</p>
+            <div class="memory-diagram">
+<span class="label">CSS:</span>
+.win-modal { display: <span class="incorrect">none</span>; }         <span class="comment">// Hidden by default</span>
+.win-modal<span class="key">.active</span> { display: <span class="correct">flex</span>; }  <span class="comment">// Shown when .active added</span>
+
+<span class="label">JavaScript:</span>
+<span class="comment">// Show modal</span>
+element.classList.<span class="correct">add</span>('active');
+
+<span class="comment">// Hide modal</span>
+element.classList.<span class="incorrect">remove</span>('active');
+            </div>
+            <p style="margin-top: 0.75rem;">This is cleaner than <code>element.style.display = 'flex'</code> because it keeps styling in CSS where it belongs.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================ -->
+      <!-- SECTION 3: Timer -->
+      <!-- ============================================ -->
+      <h2>3. Adding a Timer</h2>
+
+      <p>A timer adds engagement and replayability—players can try to beat their best time. But when should the timer start? Starting on page load isn't fair if the player is still reading clues.</p>
+
+      <div class="mental-model">
+        <h4>Timer as a State Machine</h4>
+        <p>The timer has three distinct states. Understanding these helps prevent bugs:</p>
+        <div class="memory-diagram">
+         ┌──────────────────────────────────────────────┐
+         │                                              │
+         ▼                                              │
+    ┌─────────┐     first input      ┌─────────┐       │
+    │ <span class="comment">IDLE</span>    │ ─────────────────► │ <span class="correct">RUNNING</span> │       │
+    │         │                      │         │       │
+    └─────────┘                      └────┬────┘       │
+    timerStarted = <span class="incorrect">false</span>              │              │
+    timerInterval = <span class="value">null</span>              │              │
+                                         │ puzzle complete
+                                         ▼              │
+                                    ┌─────────┐        │
+                                    │ <span class="key">STOPPED</span> │        │
+                                    │         │────────┘
+                                    └─────────┘    play again
+                                    clearInterval()
+                                    show final time
+        </div>
+        <p style="margin-top: 0.75rem;">The key insight: <code>timerStarted</code> is a <strong>guard flag</strong> that prevents re-entering the RUNNING state. Once started, the timer can only be stopped—never started again until the game resets.</p>
+      </div>
+
+      <div class="concept-box">
+        <h4>Timer Design Decisions</h4>
+        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+          <li><strong>Start trigger:</strong> First letter entered (not page load)</li>
+          <li><strong>Stop trigger:</strong> Puzzle completed</li>
+          <li><strong>Display format:</strong> M:SS (minutes and seconds with leading zero)</li>
+          <li><strong>Update frequency:</strong> Every 1 second (1000ms)</li>
+        </ul>
+      </div>
+
+      <div class="think-first">
+        <h4>Think About It First</h4>
+        <p>What JavaScript function would you use to run code every second? How do you ensure the timer only starts once, even if the user types multiple letters quickly?</p>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Solution: Game Timer</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>let timerInterval = null;
+let elapsedSeconds = 0;
+let timerStarted = false;
+
+function startTimer() {
+  // Guard: only start once
+  if (timerStarted) return;
+  timerStarted = true;
+
+  timerInterval = setInterval(() => {
+    elapsedSeconds++;
+    updateTimerDisplay();
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const display = document.getElementById('timer');
+  display.textContent = formatTime(elapsedSeconds);
+}
+
+function formatTime(seconds) {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
+}
+
+// Start timer on first input (using event delegation)
+document.getElementById('crossword-grid').addEventListener('input', () => {
+  startTimer();
+}, { once: true });  // "once: true" automatically removes listener after firing</code></pre>
+          </div>
+
+          <div class="code-explanation">
+            <h4>Line-by-Line Breakdown</h4>
+            <div class="code-line">
+              <code>let timerInterval = null;</code>
+              <span class="explanation">Stores the interval ID so we can clear it later with <code>clearInterval()</code>.</span>
+            </div>
+            <div class="code-line">
+              <code>let elapsedSeconds = 0;</code>
+              <span class="explanation">Tracks total seconds elapsed since the timer started.</span>
+            </div>
+            <div class="code-line">
+              <code>let timerStarted = false;</code>
+              <span class="explanation">Flag to prevent starting the timer multiple times.</span>
+            </div>
+            <div class="code-line">
+              <code>if (timerStarted) return;</code>
+              <span class="explanation">Guard clause: if timer already started, do nothing.</span>
+            </div>
+            <div class="code-line">
+              <code>setInterval(() => { ... }, 1000)</code>
+              <span class="explanation">Runs the callback function every 1000ms (1 second).</span>
+            </div>
+            <div class="code-line">
+              <code>Math.floor(seconds / 60)</code>
+              <span class="explanation">Integer division to get minutes (e.g., 125 seconds → 2 minutes).</span>
+            </div>
+            <div class="code-line">
+              <code>seconds % 60</code>
+              <span class="explanation">Modulo to get remaining seconds (e.g., 125 % 60 → 5 seconds).</span>
+            </div>
+            <div class="code-line">
+              <code>.padStart(2, '0')</code>
+              <span class="explanation">Pads to 2 digits: "5" becomes "05" for consistent M:SS format.</span>
+            </div>
+            <div class="code-line">
+              <code>{ once: true }</code>
+              <span class="explanation">Event listener option that auto-removes after first trigger—cleaner than manual removal.</span>
+            </div>
+          </div>
+
+          <div class="pitfall">
+            <h4>Pitfall: Forgetting to clearInterval()</h4>
+            <p>If you don't call <code>clearInterval(timerInterval)</code> when the game ends, the timer keeps running forever in the background—even after showing the win screen!</p>
+            <div class="memory-diagram">
+<span class="incorrect">// Bug: Timer runs forever</span>
+function showWinScreen() {
+  <span class="comment">// Oops! Forgot to stop the timer</span>
+  document.getElementById('win-modal').classList.add('active');
+}
+
+<span class="correct">// Fixed: Always clear intervals</span>
+function showWinScreen() {
+  <span class="correct">clearInterval(timerInterval);</span>  <span class="comment">// Stop the timer first!</span>
+  document.getElementById('win-modal').classList.add('active');
+}
+            </div>
+            <p style="margin-top: 0.75rem;">Forgetting to clear intervals is a common memory leak. The callback keeps running, consuming CPU and potentially causing bugs if it references DOM elements that no longer exist.</p>
+          </div>
+
+          <div class="engineer-tip">
+            <h4>{ once: true } — A Hidden Gem</h4>
+            <p>The <code>{ once: true }</code> option automatically removes the event listener after it fires once. This is perfect for "start on first action" patterns:</p>
+            <div class="memory-diagram">
+<span class="incorrect">// Old way: manual removal</span>
+function handleFirstInput() {
+  startTimer();
+  grid.removeEventListener('input', handleFirstInput);
+}
+grid.addEventListener('input', handleFirstInput);
+
+<span class="correct">// Better way: { once: true }</span>
+grid.addEventListener('input', () => {
+  startTimer();
+}, <span class="key">{ once: true }</span>);  <span class="comment">// Auto-removes after first fire!</span>
+            </div>
+          </div>
+
+          <div class="step-breakdown" style="margin-top: 1rem;">
+            <h4>How the Timer Flows</h4>
+            <div class="step">
+              <div class="step-number">1</div>
+              <div class="step-content">
+                <strong>Page loads</strong> — Timer variables initialized, display shows 0:00
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-number">2</div>
+              <div class="step-content">
+                <strong>User types first letter</strong> — Input event fires, <code>startTimer()</code> called
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-number">3</div>
+              <div class="step-content">
+                <strong>Every second</strong> — <code>setInterval</code> increments counter, updates display
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-number">4</div>
+              <div class="step-content">
+                <strong>Puzzle completed</strong> — <code>clearInterval(timerInterval)</code> stops the timer
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================ -->
+      <!-- SECTION 4: localStorage -->
+      <!-- ============================================ -->
+      <h2>4. Saving Progress with localStorage</h2>
+
+      <p>Nothing frustrates players more than losing progress. With <code>localStorage</code>, we can save their work and restore it when they return.</p>
+
+      <div class="analogy">
+        Think of <code>localStorage</code> like a <strong>locker at the gym</strong>. You can store your belongings (data) in it, leave for hours or days, and your stuff is still there when you return. But there are rules: you can only store certain sizes (5MB limit), and you need to remember your locker number (the key name) to retrieve your things.
+      </div>
+
+      <div class="mental-model">
+        <h4>localStorage: A Simple Key-Value Database</h4>
+        <p>localStorage is a synchronous, string-only storage that persists across browser sessions:</p>
+        <div class="memory-diagram">
+<span class="label">How localStorage works:</span>
+
+┌─────────────────────────────────────────────────────┐
+│  <span class="key">localStorage</span> (lives in browser, per domain)        │
+│                                                     │
+│  ┌─────────────────────┬──────────────────────────┐ │
+│  │ <span class="key">Key (string)</span>        │ <span class="value">Value (always a string!)</span> │ │
+│  ├─────────────────────┼──────────────────────────┤ │
+│  │ "crossword-progress"│ '{"puzzleId":"p1",...}'  │ │
+│  │ "user-settings"     │ '{"darkMode":true}'      │ │
+│  │ "high-score"        │ '42'                     │ │
+│  └─────────────────────┴──────────────────────────┘ │
+│                                                     │
+│  <span class="comment">⚠️ Values are ALWAYS strings!</span>                     │
+│  <span class="comment">Objects must be JSON.stringify()'d first</span>          │
+└─────────────────────────────────────────────────────┘
+
+<span class="label">The API:</span>
+localStorage.<span class="correct">setItem</span>(<span class="key">"key"</span>, <span class="value">"value"</span>)   <span class="comment">// Save</span>
+localStorage.<span class="correct">getItem</span>(<span class="key">"key"</span>)             <span class="comment">// Load (returns string or null)</span>
+localStorage.<span class="incorrect">removeItem</span>(<span class="key">"key"</span>)          <span class="comment">// Delete</span>
+        </div>
+      </div>
+
+      <div class="concept-box">
+        <h4>What is localStorage?</h4>
+        <p><code>localStorage</code> is a browser API that stores key-value pairs persistently. Data survives page refreshes and browser restarts. Key features:</p>
+        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+          <li>Stores strings only (use <code>JSON.stringify/parse</code> for objects)</li>
+          <li>~5MB storage limit per domain</li>
+          <li>Synchronous API (blocks execution, but fast for small data)</li>
+          <li>Data is never sent to the server automatically</li>
+        </ul>
+      </div>
+
+      <div class="think-first">
+        <h4>Think About It First</h4>
+        <p>What data needs to be saved? How will you identify which puzzle the save belongs to? When should auto-save trigger?</p>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Solution: Save & Load Progress</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>const SAVE_KEY = 'crossword-progress';
+
+function saveProgress(puzzle, renderer) {
+  const state = {
+    puzzleId: puzzle.id,        // Identify which puzzle this save is for
+    cells: {},                  // Object to store cell values
+    elapsedTime: elapsedSeconds,
+    savedAt: Date.now()         // Timestamp for debugging/expiry
+  };
+
+  // Collect each cell's current value
+  for (let row = 0; row < puzzle.size; row++) {
+    for (let col = 0; col < puzzle.size; col++) {
+      const input = renderer.getCell(row, col);
+      if (input && input.value) {
+        state.cells[`${row}-${col}`] = input.value;
+      }
+    }
+  }
+
+  // Store as JSON string
+  localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+}
+
+function loadProgress(puzzle, renderer) {
+  const saved = localStorage.getItem(SAVE_KEY);
+  if (!saved) return false;  // No save found
+
+  const state = JSON.parse(saved);
+
+  // Verify it's the same puzzle
+  if (state.puzzleId !== puzzle.id) return false;
+
+  // Restore each cell
+  for (const [key, value] of Object.entries(state.cells)) {
+    const [row, col] = key.split('-').map(Number);
+    const input = renderer.getCell(row, col);
+    if (input) input.value = value;
+  }
+
+  // Restore timer
+  elapsedSeconds = state.elapsedTime || 0;
+  updateTimerDisplay();
+
+  return true;  // Successfully loaded
+}</code></pre>
+          </div>
+
+          <div class="code-explanation">
+            <h4>Line-by-Line Breakdown</h4>
+            <div class="code-line">
+              <code>const SAVE_KEY = 'crossword-progress';</code>
+              <span class="explanation">A constant for the localStorage key—easy to change and prevents typos.</span>
+            </div>
+            <div class="code-line">
+              <code>puzzleId: puzzle.id</code>
+              <span class="explanation">Identifies which puzzle this save belongs to—prevents loading wrong answers.</span>
+            </div>
+            <div class="code-line">
+              <code>state.cells[`${row}-${col}`] = input.value;</code>
+              <span class="explanation">Store cell values with position as key: "0-1" → "A".</span>
+            </div>
+            <div class="code-line">
+              <code>savedAt: Date.now()</code>
+              <span class="explanation">Timestamp useful for showing "last played" or expiring old saves.</span>
+            </div>
+            <div class="code-line">
+              <code>JSON.stringify(state)</code>
+              <span class="explanation">Convert object to string—localStorage can only store strings.</span>
+            </div>
+            <div class="code-line">
+              <code>JSON.parse(saved)</code>
+              <span class="explanation">Convert string back to object for use.</span>
+            </div>
+            <div class="code-line">
+              <code>key.split('-').map(Number)</code>
+              <span class="explanation">Convert "2-3" to [2, 3] integers for array indexing.</span>
+            </div>
+          </div>
+
+          <p style="margin-top: 1.5rem;">Set up auto-save to run periodically and on page exit:</p>
+
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>// Auto-save every 10 seconds while playing
+setInterval(() => {
+  if (timerStarted && !gameComplete) {
+    saveProgress(puzzle, renderer);
+  }
+}, 10000);
+
+// Save when user leaves the page
+window.addEventListener('beforeunload', () => {
+  saveProgress(puzzle, renderer);
+});
+
+// Load progress when game initializes
+function initGame() {
+  renderGrid();
+  const loaded = loadProgress(puzzle, renderer);
+  if (loaded) {
+    console.log('Progress restored!');
+    // Optionally show a "Welcome back!" message
+  }
+}</code></pre>
+          </div>
+
+          <div class="tip-box" style="margin-top: 1rem;">
+            <h4>Why Check puzzleId?</h4>
+            <p>If you have multiple puzzles, the save from puzzle #1 shouldn't load into puzzle #2. The <code>puzzleId</code> check ensures we only restore data for the correct puzzle. Without this, players would see random letters that don't match their current puzzle's answers!</p>
+          </div>
+
+          <div class="pitfall">
+            <h4>Pitfall: localStorage Only Stores Strings!</h4>
+            <p>This is the #1 localStorage bug. If you forget <code>JSON.stringify()</code> when saving or <code>JSON.parse()</code> when loading, you'll get unexpected results:</p>
+            <div class="memory-diagram">
+<span class="incorrect">// Bug: Storing object directly</span>
+const state = { cells: { "0-0": "A" } };
+localStorage.setItem('save', state);
+<span class="comment">// Stores: "[object Object]" - NOT what you want!</span>
+
+<span class="incorrect">// Bug: Forgetting to parse</span>
+const loaded = localStorage.getItem('save');
+console.log(loaded.cells);  <span class="comment">// undefined! loaded is a string</span>
+
+<span class="correct">// Correct: Stringify when saving</span>
+localStorage.setItem('save', <span class="correct">JSON.stringify(state)</span>);
+
+<span class="correct">// Correct: Parse when loading</span>
+const loaded = <span class="correct">JSON.parse</span>(localStorage.getItem('save'));
+console.log(loaded.cells);  <span class="comment">// { "0-0": "A" } ✓</span>
+            </div>
+          </div>
+
+          <div class="debug-exercise">
+            <h4>Debug Exercise: Find the Bug</h4>
+            <p>This save/load code has a bug that causes crashes on first visit. Can you find it?</p>
+            <div class="memory-diagram">
+function loadProgress() {
+  const saved = localStorage.getItem('crossword-save');
+  const state = JSON.parse(saved);
+
+  for (const [key, value] of Object.entries(state.cells)) {
+    // Restore cells...
+  }
+}
+            </div>
+            <details style="margin-top: 1rem;">
+              <summary style="cursor: pointer; color: var(--primary);">Hint</summary>
+              <p style="margin-top: 0.5rem;">What does <code>localStorage.getItem()</code> return if the key doesn't exist?</p>
+            </details>
+            <details style="margin-top: 0.5rem;">
+              <summary style="cursor: pointer; color: var(--primary);">Answer</summary>
+              <p style="margin-top: 0.5rem;"><strong>Bug:</strong> If there's no saved data, <code>getItem()</code> returns <code>null</code>, and <code>JSON.parse(null)</code> returns <code>null</code>. Then <code>null.cells</code> throws an error!</p>
+              <p><strong>Fix:</strong> Check for null before parsing:</p>
+              <div class="memory-diagram" style="margin-top: 0.5rem;">
+const saved = localStorage.getItem('crossword-save');
+<span class="correct">if (!saved) return;</span>  <span class="comment">// Guard: no save data</span>
+const state = JSON.parse(saved);
+              </div>
+            </details>
+          </div>
+
+          <div class="challenge">
+            <h4>Challenge: Design the Save Data Structure</h4>
+            <p>You want to save: cell values, elapsed time, and which puzzle this is. Design a data structure that handles all these requirements:</p>
+            <ul style="margin-left: 1rem; margin-top: 0.5rem;">
+              <li>Easy to serialize to JSON</li>
+              <li>Includes puzzle identification to prevent loading wrong saves</li>
+              <li>Stores cell positions in a recoverable format</li>
+              <li>Includes a timestamp for "last played" display</li>
+            </ul>
+            <details style="margin-top: 1rem;">
+              <summary style="cursor: pointer; color: var(--primary);">One Possible Design</summary>
+              <div class="memory-diagram" style="margin-top: 0.5rem;">
+{
+  <span class="key">"puzzleId"</span>: <span class="value">"daily-2024-01-15"</span>,  <span class="comment">// Which puzzle</span>
+  <span class="key">"cells"</span>: {
+    <span class="key">"0-0"</span>: <span class="value">"W"</span>,
+    <span class="key">"0-1"</span>: <span class="value">"E"</span>,
+    <span class="key">"0-2"</span>: <span class="value">"B"</span>
+    <span class="comment">// Only store filled cells to save space</span>
+  },
+  <span class="key">"elapsedTime"</span>: <span class="value">125</span>,              <span class="comment">// Seconds</span>
+  <span class="key">"savedAt"</span>: <span class="value">1705334567890</span>          <span class="comment">// Unix timestamp</span>
+}
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================ -->
+      <!-- SECTION 5: Confetti -->
+      <!-- ============================================ -->
+      <h2>5. Simple Confetti Effect</h2>
+
+      <p>Visual celebration makes winning feel special. We'll create a simple confetti animation using JavaScript and CSS—no external libraries needed.</p>
+
+      <div class="mental-model">
+        <h4>CSS Animation = Start State + End State + Timing</h4>
+        <p>CSS animations work by defining keyframes (snapshots at different points in time) and letting the browser smoothly interpolate between them:</p>
+        <div class="memory-diagram">
+<span class="label">@keyframes confetti-fall</span>
+
+Time: 0%                            Time: 100%
+(animation start)                   (animation end)
+┌──────────┐                        ┌──────────┐
+│  <span class="value">□</span>       │  ──────────────────►  │          │
+│  confetti│                        │          │
+│  piece   │                        │     <span class="value">□</span>    │  rotated 720°
+│          │                        │  (faded) │
+│          │                        │          │
+└──────────┘                        └──────────┘
+top: -10px                          transform: translateY(100vh)
+opacity: 1                          rotate(720deg)
+                                    opacity: 0
+
+<span class="comment">The browser calculates all positions between 0% and 100%!</span>
+        </div>
+      </div>
+
+      <div class="think-first">
+        <h4>Think About It First</h4>
+        <p>How would you create many small elements that fall from the top of the screen? What CSS properties control falling motion? How do you clean up the elements after the animation?</p>
+      </div>
+
+      <div class="solution-toggle" onclick="this.classList.toggle('open')">
+        <div class="solution-header">
+          <h4><span class="icon">💡</span> Solution: CSS Confetti Animation</h4>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="solution-content">
+          <div class="code-block">
+            <div class="code-label">JavaScript</div>
+            <pre><code>function launchConfetti() {
+  // Create a container for all confetti pieces
+  const container = document.createElement('div');
+  container.className = 'confetti-container';
+  document.body.appendChild(container);
+
+  // Color palette
+  const colors = [
+    '#f44336', '#e91e63', '#9c27b0', '#3f51b5',
+    '#2196f3', '#4caf50', '#ffeb3b', '#ff9800'
+  ];
+
+  // Create 100 confetti pieces
+  for (let i = 0; i < 100; i++) {
+    const confetti = document.createElement('div');
+    confetti.className = 'confetti-piece';
+
+    // Randomize each piece
+    confetti.style.left = Math.random() * 100 + '%';
+    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+    confetti.style.animationDelay = Math.random() * 2 + 's';
+    confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+
+    container.appendChild(confetti);
+  }
+
+  // Clean up after animation completes
+  setTimeout(() => container.remove(), 5000);
+}</code></pre>
+          </div>
+
+          <div class="code-explanation">
+            <h4>JavaScript Breakdown</h4>
+            <div class="code-line">
+              <code>const container = document.createElement('div');</code>
+              <span class="explanation">Create a parent element to hold all confetti—makes cleanup easy.</span>
+            </div>
+            <div class="code-line">
+              <code>confetti.style.left = Math.random() * 100 + '%';</code>
+              <span class="explanation">Random horizontal position from 0% to 100% of screen width.</span>
+            </div>
+            <div class="code-line">
+              <code>colors[Math.floor(Math.random() * colors.length)]</code>
+              <span class="explanation">Pick a random color from the palette array.</span>
+            </div>
+            <div class="code-line">
+              <code>animationDelay = Math.random() * 2 + 's'</code>
+              <span class="explanation">Stagger start times (0-2s) so pieces don't all fall at once.</span>
+            </div>
+            <div class="code-line">
+              <code>animationDuration = (Math.random() * 2 + 2) + 's'</code>
+              <span class="explanation">Random fall duration (2-4s) for natural variation.</span>
+            </div>
+            <div class="code-line">
+              <code>setTimeout(() => container.remove(), 5000);</code>
+              <span class="explanation">Remove all confetti after 5 seconds to clean up DOM.</span>
+            </div>
+          </div>
+
+          <p style="margin-top: 1.5rem;">The CSS that makes the confetti fall:</p>
+
+          <div class="code-block">
+            <div class="code-label">CSS</div>
+            <pre><code>.confetti-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;  /* Click through to content below */
+  overflow: hidden;      /* Hide confetti that goes off-screen */
+  z-index: 1000;
+}
+
+.confetti-piece {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  top: -10px;           /* Start above the viewport */
+  animation: confetti-fall linear forwards;
+}
+
+@keyframes confetti-fall {
+  to {
+    transform: translateY(100vh) rotate(720deg);
+    opacity: 0;
+  }
+}</code></pre>
+          </div>
+
+          <div class="code-explanation">
+            <h4>CSS Breakdown</h4>
+            <div class="code-line">
+              <code>pointer-events: none;</code>
+              <span class="explanation">Lets clicks pass through the confetti layer to buttons below.</span>
+            </div>
+            <div class="code-line">
+              <code>overflow: hidden;</code>
+              <span class="explanation">Clips confetti at container edges—no scrollbars appear.</span>
+            </div>
+            <div class="code-line">
+              <code>top: -10px;</code>
+              <span class="explanation">Start just above the viewport so pieces "fall in" from top.</span>
+            </div>
+            <div class="code-line">
+              <code>translateY(100vh)</code>
+              <span class="explanation">Move down 100% of viewport height (the full screen).</span>
+            </div>
+            <div class="code-line">
+              <code>rotate(720deg)</code>
+              <span class="explanation">Spin twice while falling for a tumbling effect.</span>
+            </div>
+            <div class="code-line">
+              <code>opacity: 0;</code>
+              <span class="explanation">Fade out at the end for a smooth disappearance.</span>
+            </div>
+            <div class="code-line">
+              <code>forwards</code>
+              <span class="explanation">Keep the final state (opacity: 0) after animation ends.</span>
+            </div>
+          </div>
+
+          <div class="pitfall">
+            <h4>Pitfall: Memory Leak from Uncleaned DOM Elements</h4>
+            <p>If you create 100 confetti elements but never remove them, they accumulate in the DOM with each win celebration. Always clean up dynamically created elements:</p>
+            <div class="memory-diagram">
+<span class="incorrect">// Bug: Elements never removed</span>
+function launchConfetti() {
+  for (let i = 0; i < 100; i++) {
+    document.body.appendChild(createConfettiPiece());
+  }
+  <span class="comment">// 100 elements added... forever!</span>
+}
+
+<span class="correct">// Fixed: Clean up after animation</span>
+function launchConfetti() {
+  const container = document.createElement('div');
+  <span class="comment">// Add all pieces to container...</span>
+
+  <span class="correct">setTimeout(() => container.remove(), 5000);</span>  <span class="comment">// Remove ALL at once</span>
+}
+            </div>
+            <p style="margin-top: 0.75rem;">Using a container element is smart—you can remove all 100 pieces with a single <code>container.remove()</code> call.</p>
+          </div>
+
+          <div class="engineer-tip">
+            <h4>pointer-events: none — Click Through Layers</h4>
+            <p>The confetti covers the entire screen, but we still want players to click the "Play Again" button underneath. The <code>pointer-events: none</code> CSS property makes the confetti layer "invisible" to mouse clicks:</p>
+            <div class="memory-diagram">
+<span class="label">Without pointer-events: none:</span>
+Click on "Play Again" → Confetti layer intercepts → Button doesn't respond
+
+<span class="label">With pointer-events: none:</span>
+Click on "Play Again" → Passes through confetti → Button receives click ✓
+
+.confetti-container {
+  <span class="correct">pointer-events: none;</span>  <span class="comment">// Clicks pass through to elements below</span>
+}
+            </div>
+          </div>
+
+          <div class="challenge">
+            <h4>Challenge: Customize the Confetti</h4>
+            <p>Try modifying the confetti effect to create different celebrations:</p>
+            <ol style="margin-left: 1rem; margin-top: 0.5rem;">
+              <li>Add rotation variation (some pieces spin clockwise, others counter-clockwise)</li>
+              <li>Create different shapes (rectangles, circles) by changing width/height/border-radius</li>
+              <li>Add horizontal drift by combining <code>translateY</code> with <code>translateX</code></li>
+              <li>Make pieces "bounce" using multiple keyframe stops (0%, 50%, 100%)</li>
+            </ol>
+            <details style="margin-top: 1rem;">
+              <summary style="cursor: pointer; color: var(--primary);">Example: Adding Horizontal Drift</summary>
+              <div class="memory-diagram" style="margin-top: 0.5rem;">
+@keyframes confetti-fall-drift {
+  0% {
+    transform: translateY(0) translateX(0) rotate(0);
+  }
+  100% {
+    transform: translateY(100vh)
+               translateX(<span class="value">${randomDrift}px</span>)  <span class="comment">// Random: -50 to 50</span>
+               rotate(720deg);
+    opacity: 0;
+  }
+}
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================ -->
+      <!-- Live Demo -->
+      <!-- ============================================ -->
+      <div class="live-demo">
+        <h4>Live Demo: Complete the Puzzle!</h4>
+        <p style="color: var(--text-muted); margin-bottom: 1rem; font-size: 0.9rem;">
+          Fill in the letters to trigger the win screen. Hint: The words are WEB, WIN, BEST, NO, OK.
+        </p>
+        <div id="demo-grid"></div>
+        <div class="demo-stats">
+          <div class="stat-box">
+            <div class="stat-value" id="demo-timer">0:00</div>
+            <div class="stat-label">Time</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="demo-progress">0%</div>
+            <div class="stat-label">Progress</div>
+          </div>
+        </div>
+        <button class="btn btn-outline" style="margin-top: 1rem;" onclick="resetDemo()">Reset</button>
+      </div>
+
+      <!-- ============================================ -->
+      <!-- Optional Enhancements -->
+      <!-- ============================================ -->
+      <h2>Optional Enhancements</h2>
+
+      <div class="engineer-tip">
+        <h4>Thinking Like a Product Engineer</h4>
+        <p>You've built a working crossword game! Now think about what would make users <em>want</em> to come back. The best features solve real user frustrations or add genuine delight:</p>
+        <ul style="margin-left: 1rem; margin-top: 0.5rem;">
+          <li><strong>Hint system</strong> — Users get stuck and want a nudge without seeing the whole answer</li>
+          <li><strong>Share results</strong> — Like Wordle, let users show off without spoiling</li>
+          <li><strong>Streak tracking</strong> — Gamification encourages daily engagement</li>
+        </ul>
+      </div>
+
+      <div class="tip-box">
+        <h4>Ideas to Take Your Crossword Further</h4>
+        <ul style="margin-left: 1rem;">
+          <li><strong>Hint system:</strong> Reveal a letter or word when the player is stuck</li>
+          <li><strong>Difficulty levels:</strong> Easy (some letters pre-filled), Medium, Hard</li>
+          <li><strong>Sound effects:</strong> Click sounds for typing, fanfare for winning</li>
+          <li><strong>Dark mode:</strong> Toggle between light/dark themes</li>
+          <li><strong>Keyboard shortcuts modal:</strong> Show available controls</li>
+          <li><strong>Streak counter:</strong> Track consecutive days played</li>
+          <li><strong>Share results:</strong> Generate a shareable completion message (like Wordle)</li>
+        </ul>
+      </div>
+
+      <h2>Key Takeaways</h2>
+
+      <div class="step-breakdown">
+        <div class="step">
+          <div class="step-number">1</div>
+          <div class="step-content">
+            <strong>Win Detection</strong> — Check every cell after input, or track correct count incrementally for O(1) checks
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">2</div>
+          <div class="step-content">
+            <strong>Win Screen</strong> — Use a modal overlay with animation to celebrate completion
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">3</div>
+          <div class="step-content">
+            <strong>Timer</strong> — Start on first input (not page load), use setInterval for updates
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">4</div>
+          <div class="step-content">
+            <strong>Progress Saving</strong> — Use localStorage with puzzle ID validation, auto-save periodically
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">5</div>
+          <div class="step-content">
+            <strong>Visual Polish</strong> — Confetti, animations, and feedback make the experience memorable
+          </div>
+        </div>
+      </div>
+
+      <div class="mental-model">
+        <h4>The Complete Game Loop</h4>
+        <p>You've now built all the pieces of a complete game loop:</p>
+        <div class="memory-diagram">
+┌─────────────────────────────────────────────────────────────┐
+│                       <span class="label">GAME LOOP</span>                             │
+│                                                             │
+│   ┌──────────┐     ┌──────────┐     ┌──────────┐           │
+│   │  <span class="key">SETUP</span>   │────►│  <span class="value">PLAY</span>    │────►│  <span class="correct">WIN</span>     │           │
+│   └──────────┘     └──────────┘     └──────────┘           │
+│   Load puzzle      Handle input     Show modal             │
+│   Render grid      Start timer      Stop timer             │
+│   Load saved       Validate         Launch confetti        │
+│   progress         Auto-save        Clear save             │
+│        │                                  │                │
+│        │           ┌──────────┐           │                │
+│        └───────────│  <span class="comment">RESET</span>   │◄──────────┘                │
+│                    └──────────┘                            │
+│                    Clear inputs                            │
+│                    Reset timer                             │
+│                    Hide modal                              │
+└─────────────────────────────────────────────────────────────┘
+        </div>
+      </div>
+
+      <div class="pitfall">
+        <h4>Common Mistakes to Avoid (Summary)</h4>
+        <table style="width: 100%; margin-top: 0.5rem; border-collapse: collapse;">
+          <tr style="background: rgba(255,255,255,0.1);">
+            <th style="padding: 0.5rem; text-align: left;">Mistake</th>
+            <th style="padding: 0.5rem; text-align: left;">Consequence</th>
+            <th style="padding: 0.5rem; text-align: left;">Fix</th>
+          </tr>
+          <tr>
+            <td style="padding: 0.5rem;">Forgetting <code>clearInterval()</code></td>
+            <td style="padding: 0.5rem;">Timer runs forever, memory leak</td>
+            <td style="padding: 0.5rem;">Always clear on win/reset</td>
+          </tr>
+          <tr>
+            <td style="padding: 0.5rem;">Storing objects directly in localStorage</td>
+            <td style="padding: 0.5rem;">Data becomes "[object Object]"</td>
+            <td style="padding: 0.5rem;">Use JSON.stringify/parse</td>
+          </tr>
+          <tr>
+            <td style="padding: 0.5rem;">Not checking for null from getItem()</td>
+            <td style="padding: 0.5rem;">Crash on first visit</td>
+            <td style="padding: 0.5rem;">Guard clause before parse</td>
+          </tr>
+          <tr>
+            <td style="padding: 0.5rem;">Not cleaning up DOM elements</td>
+            <td style="padding: 0.5rem;">DOM bloat, memory leak</td>
+            <td style="padding: 0.5rem;">setTimeout + remove()</td>
+          </tr>
+          <tr>
+            <td style="padding: 0.5rem;">Wrong → Wrong not handled in incremental</td>
+            <td style="padding: 0.5rem;">Incorrect win detection</td>
+            <td style="padding: 0.5rem;">Only change count on state change</td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="checkpoint">
+        <h3>Congratulations!</h3>
+        <p>You've completed all 5 lessons! You now have all the knowledge to build a fully-featured crossword game.</p>
+        <p>Head to the <a href="final-project.html">Final Project</a> to build your own crossword!</p>
+        <button class="btn btn-success" onclick="completeLesson(5)">Mark Lesson Complete</button>
+      </div>
+    </div>
+
+    <div class="lesson-navigation">
+      <a href="lesson4.html" class="btn btn-outline">&larr; Previous: Input Handling</a>
+      <a href="final-project.html" class="btn btn-primary">Final Project &rarr;</a>
+    </div>
+  </div>
+
+  <!-- Win Modal -->
+  <div class="win-modal" id="win-modal">
+    <div class="win-content">
+      <h2>You Did It!</h2>
+      <p>Puzzle completed in <span id="final-time">0:00</span></p>
+      <button class="btn btn-primary" onclick="closeWin()">Awesome!</button>
+    </div>
+  </div>
+
+  <script>
+    const demoPuzzle = {
+      size: 5,
+      grid: [
+        ['W', 'I', 'N', null, null],
+        ['E', null, 'O', 'K', null],
+        ['B', 'E', 'S', 'T', null],
+        [null, null, null, null, null],
+        [null, null, null, null, null]
+      ]
+    };
+
+    let cells = [];
+    let demoTimer = null;
+    let demoSeconds = 0;
+    let totalCells = 0;
+
+    function renderDemo() {
+      const gridContainer = document.getElementById('demo-grid');
+      const grid = document.createElement('div');
+      grid.className = 'demo-grid';
+
+      totalCells = 0;
+
+      for (let row = 0; row < demoPuzzle.size; row++) {
+        cells[row] = [];
+        for (let col = 0; col < demoPuzzle.size; col++) {
+          const cellValue = demoPuzzle.grid[row][col];
+          const cell = document.createElement('div');
+          cell.className = 'demo-cell';
+
+          if (cellValue === null) {
+            cell.classList.add('black');
+            cells[row][col] = null;
+          } else {
+            cell.classList.add('white');
+            totalCells++;
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.maxLength = 1;
+            input.dataset.row = row;
+            input.dataset.col = col;
+
+            input.addEventListener('input', (e) => {
+              const val = e.target.value.toUpperCase();
+              if (/^[A-Z]$/.test(val)) {
+                e.target.value = val;
+                startDemoTimer();
+                updateProgress();
+                checkWin();
+              } else {
+                e.target.value = '';
+              }
+            });
+
+            cell.appendChild(input);
+            cells[row][col] = input;
+          }
+
+          grid.appendChild(cell);
+        }
+      }
+
+      gridContainer.innerHTML = '';
+      gridContainer.appendChild(grid);
+    }
+
+    function startDemoTimer() {
+      if (demoTimer) return;
+      demoTimer = setInterval(() => {
+        demoSeconds++;
+        document.getElementById('demo-timer').textContent = formatTime(demoSeconds);
+      }, 1000);
+    }
+
+    function formatTime(s) {
+      const m = Math.floor(s / 60);
+      const sec = s % 60;
+      return `${m}:${sec.toString().padStart(2, '0')}`;
+    }
+
+    function updateProgress() {
+      let correct = 0;
+      for (let row = 0; row < demoPuzzle.size; row++) {
+        for (let col = 0; col < demoPuzzle.size; col++) {
+          const expected = demoPuzzle.grid[row][col];
+          if (expected === null) continue;
+          if (cells[row][col]?.value.toUpperCase() === expected) correct++;
+        }
+      }
+      const pct = Math.round((correct / totalCells) * 100);
+      document.getElementById('demo-progress').textContent = pct + '%';
+    }
+
+    function checkWin() {
+      for (let row = 0; row < demoPuzzle.size; row++) {
+        for (let col = 0; col < demoPuzzle.size; col++) {
+          const expected = demoPuzzle.grid[row][col];
+          if (expected === null) continue;
+          if (cells[row][col]?.value.toUpperCase() !== expected) return;
+        }
+      }
+      // Won!
+      clearInterval(demoTimer);
+      document.getElementById('final-time').textContent = formatTime(demoSeconds);
+      document.getElementById('win-modal').classList.add('active');
+      launchConfetti();
+    }
+
+    function closeWin() {
+      document.getElementById('win-modal').classList.remove('active');
+    }
+
+    function resetDemo() {
+      clearInterval(demoTimer);
+      demoTimer = null;
+      demoSeconds = 0;
+      document.getElementById('demo-timer').textContent = '0:00';
+      document.getElementById('demo-progress').textContent = '0%';
+      for (let row = 0; row < demoPuzzle.size; row++) {
+        for (let col = 0; col < demoPuzzle.size; col++) {
+          if (cells[row][col]) cells[row][col].value = '';
+        }
+      }
+    }
+
+    function launchConfetti() {
+      const container = document.createElement('div');
+      container.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:999;';
+      document.body.appendChild(container);
+
+      const colors = ['#f44336', '#e91e63', '#9c27b0', '#3f51b5', '#2196f3', '#4caf50', '#ffeb3b', '#ff9800'];
+
+      for (let i = 0; i < 80; i++) {
+        const piece = document.createElement('div');
+        piece.style.cssText = `
+          position: absolute;
+          width: 10px;
+          height: 10px;
+          top: -10px;
+          left: ${Math.random() * 100}%;
+          background: ${colors[Math.floor(Math.random() * colors.length)]};
+          animation: confetti-fall ${2 + Math.random() * 2}s linear ${Math.random() * 2}s forwards;
+        `;
+        container.appendChild(piece);
+      }
+
+      // Add keyframes
+      if (!document.getElementById('confetti-style')) {
+        const style = document.createElement('style');
+        style.id = 'confetti-style';
+        style.textContent = `
+          @keyframes confetti-fall {
+            to { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+          }
+        `;
+        document.head.appendChild(style);
+      }
+
+      setTimeout(() => container.remove(), 5000);
+    }
+
+    function completeLesson(lessonNum) {
+      const completed = JSON.parse(localStorage.getItem('crossword-tutorial-progress') || '[]');
+      if (!completed.includes(lessonNum)) {
+        completed.push(lessonNum);
+        localStorage.setItem('crossword-tutorial-progress', JSON.stringify(completed));
+      }
+      event.target.textContent = 'Completed!';
+      event.target.disabled = true;
+    }
+
+    renderDemo();
+
+    const completed = JSON.parse(localStorage.getItem('crossword-tutorial-progress') || '[]');
+    if (completed.includes(5)) {
+      const btn = document.querySelector('.checkpoint .btn-success');
+      btn.textContent = 'Completed!';
+      btn.disabled = true;
+    }
+  </script>
+</body>
+</html>
